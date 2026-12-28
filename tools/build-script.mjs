@@ -33,7 +33,7 @@ writeFileSync("extension/fonts.js", "/* Roboto. Copyright 2011 Google Inc. All R
   "const tube2015Fonts = " + JSON.stringify(fonts) + ";\n");
 const source = manifest.content_scripts[0].js.map(name => read("extension/" + name)).join("\n");
 if (!source.includes("const userCSS = null;")) throw Error("Missing CSS injection slot");
-const code = meta + "(() => {\n" +
+const code = meta + "(() => {\n" + read("extension/ratings-api.js") + "\n" +
   source.replace("const userCSS = null;", () => "const userCSS = " + JSON.stringify(styles) + ";") +
   "\n})();\n";
 new Script(code, { filename: "Tube2015.user.js" });

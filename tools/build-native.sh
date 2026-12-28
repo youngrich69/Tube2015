@@ -1,10 +1,13 @@
 #!/bin/bash
 # Run from the project root. Builds for the current Mac, without an Apple account.
 set -euo pipefail
-[[ -f extension/manifest.json && -f native/Tube2015.swift ]] || {
+[[ -f extension/manifest.json && -f native/Tube2015.swift && -f native/YouTubeWindow.swift && -f native/ProxyProfile.swift ]] || {
     echo 'Run from the Tube2015 project directory.' >&2
     exit 1
 }
+# Regenerate the local userscript so the private WebKit window always uses
+# exactly the same theme, artwork and scripts as the embedded Safari extension.
+node tools/build-script.mjs
 version="$(plutil -extract version raw -o - extension/manifest.json)"
 [[ "$version" =~ ^[0-9]+(\.[0-9]+){0,2}$ ]] || { echo 'Invalid bundle version.' >&2; exit 1; }
 bundle=local.tube2015.Safari
@@ -16,6 +19,7 @@ app="$tmp/Tube2015.app"
 ext="$app/Contents/PlugIns/Tube2015Extension.appex"
 mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources" "$ext/Contents/MacOS" "$ext/Contents/Resources"
 ditto --norsrc --noextattr extension "$ext/Contents/Resources"
+cp Tube2015/Tube2015.user.js "$app/Contents/Resources/"
 if [[ -f native/Tube2015.icns ]]; then
     cp native/Tube2015.icns "$app/Contents/Resources/"
     cp native/Tube2015.icns "$ext/Contents/Resources/"
@@ -36,7 +40,8 @@ compile=(xcrun swiftc -O -parse-as-library -swift-version 5 -target "$(uname -m)
          -module-cache-path "$tmp/modules" -framework SafariServices)
 "${compile[@]}" -application-extension -Xlinker -e -Xlinker _NSExtensionMain \
     -module-name Tube2015Extension "$tmp/Handler.swift" -o "$ext/Contents/MacOS/Tube2015Extension"
-"${compile[@]}" -framework SwiftUI -module-name Tube2015 native/Tube2015.swift -o "$app/Contents/MacOS/Tube2015"
+"${compile[@]}" -framework SwiftUI -framework WebKit -framework Network -module-name Tube2015 \
+    native/Tube2015.swift native/YouTubeWindow.swift native/ProxyProfile.swift -o "$app/Contents/MacOS/Tube2015"
 
 write_info() {
     local base="$1/Contents" executable="$2" identifier="$3" kind="$4"
@@ -75,11 +80,22 @@ cat > "$tmp/sandbox.entitlements" <<'PLIST'
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0"><dict><key>com.apple.security.app-sandbox</key><true/></dict></plist>
 PLIST
-for product in "$ext" "$app"; do
-    codesign --force --sign - --timestamp=none --entitlements "$tmp/sandbox.entitlements" "$product"
-done
+# Only the host window can make outgoing connections and read selected TOML
+# files. The Safari extension keeps its original sandbox.
+codesign --force --sign - --timestamp=none --entitlements "$tmp/sandbox.entitlements" "$ext"
+cat > "$tmp/host.entitlements" <<'PLIST'
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+    <key>com.apple.security.app-sandbox</key><true/>
+    <key>com.apple.security.network.client</key><true/>
+    <key>com.apple.security.files.user-selected.read-only</key><true/>
+</dict></plist>
+PLIST
+codesign --force --sign - --timestamp=none --entitlements "$tmp/host.entitlements" "$app"
 codesign --verify --deep --strict --verbose=2 "$app"
 diff -qr extension "$ext/Contents/Resources" -x Tube2015.icns
+cmp Tube2015/Tube2015.user.js "$app/Contents/Resources/Tube2015.user.js"
 if [[ -e "$output" || -L "$output" ]]; then
     [[ ! -L "$output" && "$(plutil -extract CFBundleIdentifier raw -o - "$output/Contents/Info.plist")" = "$bundle" ]] || {
         echo "Cannot replace unrelated file at $output" >&2

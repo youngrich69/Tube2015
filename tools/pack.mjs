@@ -9,12 +9,14 @@ import vm from "node:vm";
 const spec = JSON.parse(fs.readFileSync("extension/manifest.json","utf8"));
 assert.equal(spec.manifest_version, 3);
 assert.deepEqual(spec.permissions,["storage"]);
-assert(!spec.background && !spec.host_permissions && !spec.externally_connectable);
+assert.deepEqual(spec.host_permissions,["https://returnyoutubedislikeapi.com/*"]);
+assert.deepEqual(spec.background,{service_worker:"ratings-api.js"});
+assert(!spec.externally_connectable);
 assert.equal(spec.content_scripts.length,1);
 const [inject] = spec.content_scripts;
 assert.deepEqual(inject.matches,["https://www.youtube.com/*","https://youtube.com/*"]);
 assert.equal(inject.all_frames,false);
-const files = ["manifest.json",...inject.js, ...inject.css,"popup.js","popup.css",
+const files = ["manifest.json",spec.background.service_worker,...inject.js, ...inject.css,"popup.js","popup.css",
   spec.action.default_popup,...Object.values(spec.icons),...Object.values(spec.action.default_icon)];
 fs.mkdirSync("dist",{recursive:true});
 const temp = fs.mkdtempSync(path.resolve("dist/.pack-"));
@@ -25,7 +27,11 @@ try {
     const bytes=fs.readFileSync(path.join("extension",name));
     if(name.endsWith(".js")) {
       new vm.Script(bytes.toString(),{filename:name});
-      assert.doesNotMatch(bytes.toString(),/\b(fetch|XMLHttpRequest|WebSocket|eval|sendBeacon)\s*\(/);
+      const source=bytes.toString();
+      assert.doesNotMatch(source,/\b(WebSocket|eval|sendBeacon)\s*\(/);
+      if(name===spec.background.service_worker) {
+        assert.deepEqual(source.match(/https:\/\/[^"]+/g),["https://returnyoutubedislikeapi.com/votes?videoId="]);
+      } else assert.doesNotMatch(source,/\b(fetch|xmlHttpRequest)\s*\(/i);
     }
     if(name.endsWith(".css")) assert.doesNotMatch(bytes.toString(),/@import|url\s*\(/i);
     if(name.endsWith(".png")){

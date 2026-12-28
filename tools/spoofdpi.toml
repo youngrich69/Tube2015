@@ -1,0 +1,8 @@
+# Для ручного запуска используйте spoofdpi --config ./spoofdpi.toml
+# В Tube2015.app нажмите «Импорт TOML…» и выберите этот файл.
+# Автоматический запуск через .command использует собственный временный порт.
+[app]
+mode = "http"
+listen-addr = "127.0.0.1:8080"
+auto-configure-network = false
+no-tui = true
