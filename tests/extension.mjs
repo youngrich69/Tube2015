@@ -49,6 +49,11 @@ class Element {
   setAttribute(k,v) {this.props[k]=v}
   removeAttribute(k){ delete this.props[k] }
   hasAttribute(k){return k in this.props}
+  toggleAttribute(k,on=!this.hasAttribute(k)){
+    if(on)this.setAttribute(k,""); else this.removeAttribute(k);
+    return on;
+  }
+  get parentElement(){return this.parentNode??null}
   insertAt(index,n){
     n.remove();
     n.parentNode=this;
@@ -172,21 +177,30 @@ for (const api of ["browser","chrome"]) {
   };
   const a=makeContext("content","/"), b=makeContext("content","/",{motion:"no-preference"});
   const newYear=makeContext("content","/",{now:january}), popup=makeContext("popup");
+  const promos=tab=>[...nodes(tab.home),...nodes(tab.bar)].filter(n=>n.id==="tube2015-samovar");
   const bannerShown=tab=>{
-    assert.equal(tab.home.children.length,2);
-    const ad=tab.filters.previousElementSibling;
-    assert.equal(ad?.id,"tube2015-samovar");
+    const ads=promos(tab);
+    assert.equal(ads.length,1,"one banner on "+tab.location.pathname);
+    const [ad]=ads;
+    if(tab.location.pathname==="/"){
+      assert.equal(tab.filters.previousElementSibling,ad);
+      assert(!ad.hasAttribute("data-compact"));
+    }else{
+      assert(ad.hasAttribute("data-compact"),"compact banner on "+tab.location.pathname);
+      assert.equal(tab.filters.previousElementSibling,null);
+    }
     assert.equal(ad.tag,"aside");
     assert(!nodes(ad).some(n=>n.tag==="button" || n.className==="tube2015-close"
       || n.props.role==="button" || n.textContent==="×"),"no banner close control");
     return ad;
   };
   const noBanner=tab=>{
+    assert.equal(promos(tab).length,0);
     assert.equal(tab.home.children.length,1);
     assert.equal(tab.home.children[0],tab.filters);
   };
   await tick();
-  const [,power,palette]=a.bar.children[0].shadowRoot.children;
+  const [,power,palette]=a.bar.children.find(n=>n.id==="tube2015-switch").shadowRoot.children;
   const initial=()=>[a,b].map(tab=>tab.page.props["data-yt15-mode"]);
   assert.deepEqual(initial(),["light","light"]);
   [a,b].forEach(bannerShown);
@@ -246,9 +260,13 @@ for (const api of ["browser","chrome"]) {
   for(const t of [2399,2400,2430,2460,2490,2520,2550,2580,2599,2600])b.advance(183+t);
   assert.equal(b.drawn.length,144);
   isStatic(b);
-  b.location.pathname="/watch";
-  b.document.bindings["yt-navigate-finish"]();
-  noBanner(b);
+  for(const path of ["/watch","/results","/feed/subscriptions","/@creator","/shorts/test","/playlist","/feed/history"]){
+    b.location.pathname=path;
+    b.document.bindings["yt-navigate-finish"]();
+    b.document.bindings["yt-page-data-updated"]();
+    assert.equal(bannerShown(b),animatedAd,"reuse banner on "+path);
+    isStatic(b);
+  }
   b.location.pathname="/";
   b.document.bindings["yt-navigate-finish"]();
   await tick();
@@ -326,12 +344,12 @@ for (const api of ["browser","chrome"]) {
   [a,b,...fallbackTabs].forEach(isStatic);
   const c=makeContext("content");await tick();
   assert.equal(c.page.props["data-yt15-mode"],"dark");
-  noBanner(c); // A watch tab must never display the home promotion.
+  bannerShown(c);
   // A legacy tab may still write the old flag. It must neither suppress the
   // promotion in updated tabs nor affect a fresh load with this value saved.
   await storage.local.set({samovarDismissed:true});await tick();
   [a,b,newYear,...fallbackTabs].forEach(bannerShown);
-  noBanner(c);
+  bannerShown(c);
   assert.deepEqual(initial(),["dark","dark"]);
   b.document.bindings["yt-navigate-finish"]();
   assert.equal(bannerShown(b),animatedAd);
@@ -345,18 +363,18 @@ for (const api of ["browser","chrome"]) {
   await popup.byId.dark.click();await tick();
   assert.deepEqual(initial(),["dark","dark"]);
   homeTabs.forEach(bannerShown);
-  noBanner(c);
+  bannerShown(c);
   assert.equal(popup.byId.toggle.disabled,false);
   assert.equal(popup.byId.error.hidden,true);
   await power.click();await tick();
   assert(!a.page.hasAttribute("data-yt15"));
   assert.equal(b.page.props["data-yt15-mode"],undefined);
-  homeTabs.forEach(noBanner);
+  [...homeTabs,c].forEach(noBanner);
   await power.click();await tick();
   homeTabs.forEach(bannerShown);
-  noBanner(c);
+  bannerShown(c);
   assert.equal(saved.samovarDismissed,true,"legacy setting is untouched");
   assert.equal(legacyReads,0,"obsolete banner setting must not be read");
   assert.equal(legacyWrites,1,"only the simulated legacy tab writes the old flag");
-  console.log(api,"API mock passed · 8 tabs, popup, both palettes, power and persistent Home banner");
+  console.log(api,"API mock passed · 8 tabs, popup, both palettes, power and banner across SPA navigation");
 }

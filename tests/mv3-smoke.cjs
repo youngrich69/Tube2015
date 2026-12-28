@@ -20,16 +20,25 @@ assert.equal(manifest.manifest_version,3);
       ? route.fulfill({ status: 200, body, contentType:'text/html' })
       : route.abort());
     const tab = await context.newPage();
-    for (const url of ['https://example.com/', 'https://music.youtube.com/', 'https://studio.youtube.com/', 'https://www.youtube.com/embed/abc', 'https://www.youtube.com/watch?v=test']) {
+    const excluded = ['https://example.com/', 'https://music.youtube.com/', 'https://studio.youtube.com/',
+      'https://m.youtube.com/', 'https://www.youtube.com/embed/abc', 'https://www.youtube.com/live_chat?v=test'];
+    const included = ['https://www.youtube.com/', 'https://www.youtube.com/watch?v=test',
+      'https://youtube.com/results?search_query=abc', 'https://www.youtube.com/feed/subscriptions',
+      'https://www.youtube.com/@creator', 'https://www.youtube.com/shorts/test'];
+    for (const url of [...excluded, ...included]) {
       await tab.goto(url);
-      const allowed = url.startsWith('https://www.youtube.com/watch');
-      if (allowed) await tab.waitForSelector('html[data-yt15="on"]',{timeout:3000});
+      const allowed = included.includes(url);
+      if (allowed) await tab.waitForSelector('html[data-yt15="on"] #tube2015-samovar a.tube2015-telegram',{timeout:3000});
       const state = await tab.evaluate(() => ({
         enabled: document.documentElement.getAttribute('data-yt15'),
+        ads: document.querySelectorAll('#tube2015-samovar').length,
+        compact: !!document.querySelector('#tube2015-samovar[data-compact]'),
         color:getComputedStyle(document.querySelector('h3 a')).color,
         browser:navigator.userAgent
       }));
       assert.equal(state.enabled,allowed?'on':null);
+      assert.equal(state.ads,allowed?1:0);
+      assert.equal(state.compact,allowed&&new URL(url).pathname!=='/');
       console.log('PASS',url,state);
     }
   } finally { await context.close(); }

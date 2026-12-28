@@ -31,6 +31,18 @@ DispatchQueue.main.asyncAfter(deadline:.now()+0.35) {
       sub='#subscribe-button button', votes='segmented-like-dislike-button-view-model',
       shadow=()=>q('#tube2015-switch').shadowRoot, power=()=>shadow().querySelector('button'),
       palette=()=>shadow().querySelector('.palette'), store=new Map(),
+      promo='#tube2015-samovar',
+      usablePromo=()=>{
+        const ad=q(promo), link=ad?.querySelector('a[href="https://t.me/samovarvpn_bot"]');
+        if(!link || document.querySelectorAll(promo).length!==1 || player.contains(ad))return false;
+        const r=rect(promo), v=rect('#player'), c=link.getBoundingClientRect();
+        const clearOf=b=>r.bottom<=b.top+1 || b.bottom<=r.top+1 || r.right<=b.left+1 || b.right<=r.left+1;
+        const controls=['yt-searchbox','#tube2015-switch','#end > button','#end > .user'];
+        return r.width>0 && r.height>0 && c.width>0 && c.height>0 &&
+          r.left>=-1 && r.right<=innerWidth+1 && clearOf(v) &&
+          controls.every(s=>clearOf(rect(s))) &&
+          link.contains(document.elementFromPoint(c.left+c.width/2,c.top+c.height/2));
+      },
       nativeWidth=width('#primary');
     let clicks=0;
     play.addEventListener('click',()=>clicks++);
@@ -52,8 +64,8 @@ func testWatch(){
       const r=rect(s);return [s,[r.x,r.y,r.width,r.height].map(Math.round)]
     })))
     """))
-  check("watch only, no homepage banner","document.documentElement.dataset.yt15==='on' && !q('#tube2015-samovar')")
-  check("December guide button before wordmark", "rect('#guide-button').right<=rect('#logo-icon').left")
+  check("exactly one promotion outside the video","document.documentElement.dataset.yt15==='on' && usablePromo()")
+  check("2015 watch wordmark before guide button", "rect('#logo-icon').right<=rect('#guide-button').left")
   check("columns 854 + 10 + 400", "width('#primary')===854 && width('#secondary')===400 && width('#columns')===1264 && rect('#secondary').left-rect('#primary').right===10")
   check("16:9 player and comments", "near(width('#player'),854) && near(height('#player'),854*9/16) && width('#comments')===854")
   check("all related covers in a single compact column", "width('#related')===400 && [...document.querySelectorAll(cover)].every(el=>{const r=el.getBoundingClientRect();return r.width===120 && r.height===68 && r.left===rect('#related').left+10})")
@@ -72,9 +84,12 @@ func testWatch(){
   capture("watch14-dark")
   js("watch.setAttribute('theater','');q('#full-bleed-container').append(player)")
   check("theater spans viewport, capped at 70vh", "width('#player')===innerWidth && height('#player')===700 && rect('#title').top>=rect('#player').bottom")
+  check("theater promotion leaves all player controls clear", "usablePromo()")
   js("watch.setAttribute('fullscreen','')")
   check("fullscreen geometry preserved", "width('#player')===innerWidth && height('#player')===innerHeight && width(cover)===293")
+  check("fullscreen player stays in front of the page", "[0.1,0.5,0.9].every(y=>player.contains(document.elementFromPoint(innerWidth/2,innerHeight*y)))")
   js("watch.removeAttribute('fullscreen');watch.removeAttribute('theater');q('#primary-inner').prepend(player);power().click()")
+  check("off removes the watch promotion", "!q(promo)")
   check("off restores original geometry", "width('#primary')===nativeWidth && width(cover)===293 && height(cover)===164 && width('#avatar')===36")
   js("power().click();play.click()")
   check("same controls, listener and expanded description", "q('#player')===player && q('video')===video && q('#play')===play && clicks===2 && q('#expand').getAttribute('aria-expanded')==='true' && width(cover)===120")
@@ -86,6 +101,7 @@ func testWatch(){
     let main = w>=1280 ? 854 : 640
     print(js("JSON.stringify([innerWidth,width('#columns'),width('#primary'),width('#secondary'),rect('#columns').left,rect('#columns').right,rect('#owner-sub-count').right,rect(viewInfo).left])"))
     check("centred and usable at \(w)","innerWidth===\(w) && width('#primary')<=\(main) && width('#primary')>565 && rect('#columns').right<=innerWidth && rect('#columns').left>=0 && rect('#owner-sub-count').right<rect(viewInfo).left && width(cover)===120")
+    check("promotion clear of playback at \(w)", "usablePromo()")
   }
   print("Watch checks failed:", failures)
   exit(failures == 0 ? 0 : 1)

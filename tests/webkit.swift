@@ -88,9 +88,10 @@ DispatchQueue.main.asyncAfter(deadline:.now()+0.4) {
     const logoBounds=s=>q(s).getBoundingClientRect(),region=q('#country-code'), logo=q('#logo');
     const adjacent=()=>{const i=logoBounds('#logo-icon'),c=logoBounds('#country-code');
       const gap=page.dir==='rtl'?i.left-c.right:c.left-i.right;
-      return i.width===72&&c.width>5&&Math.abs(gap)<1&&Math.abs(c.top-i.top-2)<1;};
+      return i.width===77&&c.width>5&&Math.abs(gap-3)<1&&Math.abs(c.top-i.top-2)<1;};
     """)
-  check("RU sits beside wordmark, menu to its left", "adjacent()&&logoBounds('#guide-button').right<=logoBounds('#logo-icon').left&&logo.getAttribute('href')==='/'")
+  check("RU sits beside wordmark, menu to its right", "adjacent()&&logoBounds('#country-code').right<=logoBounds('#guide-button').left&&logo.getAttribute('href')==='/'")
+  check("brand and menu centered over guide", "Math.abs((logoBounds('#logo-icon').left+logoBounds('#guide-button').right)/2-120)<1")
   check("search starts at guide edge", "Math.abs(logoBounds('.ytSearchboxComponentInputBox').left-240)<1")
   _ = js("region.textContent='IN';logo.append(region);page.dir='rtl'")
   check("region inside anchor in RTL", "adjacent()&&region.textContent==='IN'")
@@ -109,7 +110,7 @@ DispatchQueue.main.asyncAfter(deadline:.now()+0.4) {
     """)
   check("Roboto Medium on card and nested title", "typeIs('h3 a',500,13) && typeIs('h3 a span',500,13)")
   check("Roboto Regular on metadata and sidebar", "typeIs('.ytContentMetadataViewModelMetadataText',400,11) && typeIs('ytd-guide-entry-renderer:not([active]) .title',400,13)")
-  check("Roboto on title, subscription label and comments", "typeIs('ytd-watch-metadata h1',400,24) && typeIs('#subscribe-button button span',500,12) && typeIs('#comment #content-text',400,13) && typeIs('#reply-button-end button',400,11)")
+  check("Roboto on title, subscription label and comments", "typeIs('ytd-watch-metadata h1',400,22) && typeIs('#subscribe-button button span',500,12) && typeIs('#comment #content-text',400,13) && typeIs('#reply-button-end button',400,11)")
   check("subscribe button", "st('#subscribe-button button').backgroundColor==='rgb(204, 24, 30)'")
   check("guide active", "st('ytd-guide-entry-renderer #endpoint').backgroundColor==='rgb(204, 24, 30)'")
   check("search box", "st('.ytSearchboxComponentInputBox').height==='31px'")
@@ -117,7 +118,7 @@ DispatchQueue.main.asyncAfter(deadline:.now()+0.4) {
   check("no banner close control", "noDismiss()")
   check("official channel and benefit text", "['SamovarVPN Official','Тройной VPN','3 IP'].every(text=>ad().textContent.includes(text))")
   check("previous caption removed", "!ad().querySelector('.tube2015-label') && !ad().textContent.includes('Реклама · Tube2015')")
-  check("home only, directly above the filters", "ad().parentElement===home && filters.previousElementSibling===ad() && !q('ytd-guide-renderer #tube2015-samovar')")
+  check("home banner directly above the filters", "ad().parentElement===home && filters.previousElementSibling===ad() && !q('ytd-guide-renderer #tube2015-samovar')")
   check("two separate Telegram links in order", "ad().querySelectorAll('a').length===2 && ad().querySelectorAll('a')[0]===adLink() && ad().querySelectorAll('a')[1]===adChannel()")
   check("bot destination and isolated tab", "safeLink(adLink(),'https://t.me/samovarvpn_bot')")
   check("channel destination and isolated tab", "safeLink(adChannel(),'https://t.me/samovarvpn_official')")
@@ -171,10 +172,32 @@ func checkBannerAndNavigation() {
     check("banner layout at \(size)px", "checkFit(\(size))")
   }
   check("new offer expands with no clipping", "(()=>{const d=ad().querySelector('details');if(!d)return true;d.open=true;const fits=[280,360,620,810,980,1024,1280,1440,1920].every(checkFit);d.open=false;return fits})()")
-  _ = js("navigate('/feed/subscriptions','subscriptions')")
-  check("no promotion on subscriptions", "!visibleAd() && store.getItem(adKey)===null")
+  // Keep the old feed mounted as YouTube does between SPA navigations.
+  _ = js("""
+    const onSiteAd=()=>{
+      if(!singleAd() || !noDismiss() || !ad().hasAttribute('data-compact') ||
+         !safeLink(adLink(),'https://t.me/samovarvpn_bot') || player.contains(ad()))return false;
+      const r=adLink().getBoundingClientRect();
+      return r.width>0 && r.height>0 && r.left>=-1 && r.right<=innerWidth+1 &&
+        adLink().contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2));
+    };
+    """)
+  for (path, subtype) in [("/feed/subscriptions","subscriptions"),("/feed/history","history"),
+                          ("/results?search_query=abc","search"),("/@creator/videos","channels"),
+                          ("/playlist?list=abc","playlist"),("/shorts/abc","shorts"),
+                          ("/watch?v=first","watch"),("/watch?v=second","watch")] {
+    _ = js("navigate('\(path)','\(subtype)');document.dispatchEvent(new Event('yt-page-data-updated'))")
+    check("one clickable compact banner on \(path)", "onSiteAd() && store.getItem(adKey)===null")
+  }
+  _ = js("const oldEnd=q('#end'); oldEnd.replaceWith(oldEnd.cloneNode(false));document.dispatchEvent(new Event('yt-navigate-finish'))")
+  check("replacement toolbar on watch", "onSiteAd() && toggle().getAttribute('aria-pressed')==='true'")
+  _ = js("toggle().click()")
+  check("power off on watch removes the banner", "!ad() && !page.hasAttribute('data-yt15')")
+  _ = js("toggle().click();palette().click()")
+  check("dark watch promotion after re-enabling", "onSiteAd() && page.dataset.yt15Mode==='dark'")
+  _ = js("palette().click()")
   _ = js("navigate('/','home')")
-  check("single promotion after returning home", "singleAd() && filters.previousElementSibling===ad()")
+  check("single full promotion after returning home", "singleAd() && !ad().hasAttribute('data-compact') && filters.previousElementSibling===ad()")
   _ = js("""
     const replies=q('#more-replies button'), composer=q('#contenteditable-root'), child=q('#subthread');
     replies.onclick=()=>{child.hidden=!child.hidden;replies.setAttribute('aria-expanded',String(!child.hidden))};

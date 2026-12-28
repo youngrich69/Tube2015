@@ -71,7 +71,7 @@ next {
     })(new URL('https://www.youtube.com/'),{getItem:k=>k.endsWith('.dismissed')?'1':null,setItem(){}});
     """)
   next {
-    check("old dismissal is ignored", "q('#tube2015-samovar')&&!q('#tube2015-samovar button')&&q('#tube2015-samovar summary')")
+    check("old dismissal is ignored", "q('#tube2015-samovar')&&!q('#tube2015-samovar button')&&q('#tube2015-samovar a.tube2015-telegram')")
     check("lead at 1+3", "aligned(1,2)&&box(3).top>box(2).top&&eq(box(4).bottom,box(1).bottom)")
     check("feature spans two ordinary thumbnails", "eq(pos(1).width,402)&&eq(pos(7).width,196)&&eq(pos(1).width,2*pos(7).width+10)")
     check("December caption on the right","eq(caption(1).top,pos(1).top)&&eq(caption(1).left,pos(1).right+10)&&caption(1).right<=box(1).right")
