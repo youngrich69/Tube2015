@@ -1,0 +1,68 @@
+<!doctype html><html lang="ru" dark><meta charset="utf-8">
+<style>
+  * {box-sizing:border-box}
+  html,body {margin:0; background:#0f0f0f;color:white;font:14px serif}
+  ytd-app, ytd-topbar-logo-renderer, ytd-guide-entry-renderer, ytd-guide-section-renderer, ytd-topbar-logo-renderer #logo-icon, ytd-masthead, ytd-watch-flexy, ytd-comments, ytd-watch-metadata, ytd-browse, yt-thumbnail-view-model, yt-lockup-view-model, yt-lockup-metadata-view-model {display:block}
+  #container, #end, #start, yt-searchbox, #columns, #contents, yt-chip-cloud-renderer {display:flex;align-items:center;gap:10px}
+  #container {height:56px;background:transparent}
+  #logo-icon {padding:16px 22px;box-sizing:content-box}
+  #country-code {margin:12px 0 0 -10px;align-self:flex-start}
+  #center {flex:1}
+  yt-searchbox{gap:0;padding-inline-start:4px}
+  input {border:0;width:100%;background:transparent;color:inherit}
+  .ytSearchboxComponentInputBox {margin-inline-start:32px;border:1px solid gray; border-radius:24px;flex:1; padding:10px}
+  .ytSearchboxComponentSearchButton {background:#333;border:0;height:40px;border-radius:0 22px 22px 0;color:white}
+  #end {margin-left:auto}
+  #columns {align-items:flex-start;gap:22px}
+  #guide-content {width:220px;flex:none;min-height:90vh}
+  tp-yt-paper-item,#endpoint {display:flex;align-items:center;min-height:38px;gap:8px;}
+  a {color:inherit;text-decoration:none}
+  ytd-browse {flex:1;min-width:0;margin-right:22px}
+  yt-chip-cloud-renderer {padding-inline:15px;margin-bottom:14px;}
+  yt-chip-cloud-chip-renderer{padding:12px;display:inline-block}
+  #contents{flex-wrap:wrap;gap:0;align-items:flex-start}
+  ytd-rich-item-renderer{width:30%;margin:1.5%}
+  yt-thumbnail-view-model {border-radius:16px;aspect-ratio:16/9;position:relative;background:#777}
+  .duration {position:absolute;bottom:3px;right:3px;font:bold 11px Arial;color:white;background:#171717;padding:2px}
+  .yt-attributed-string-wiz, .ytContentMetadataViewModelMetadataText, .ytSpecButtonShapeNextButtonTextContent {font: 700 18px/23px serif}
+  h3 {margin:6px 0 2px;line-height:1}
+  ytd-watch-flexy {padding-top:15px;max-width:800px;margin:auto}
+  ytd-watch-metadata h1 {margin:0 0 6px}
+  #movie_player {height:60px;background:black;color:white;padding:20px}
+  #original {border-radius:50%;color:white;background:purple}
+  button {cursor:pointer}
+</style>
+<body><ytd-app>
+  <div id="masthead-container"><ytd-masthead><div id="container" class="ytd-masthead">
+    <div id="start"><button id="guide-button">☰</button><ytd-topbar-logo-renderer><a href="/" id="logo"><span id="logo-icon"><span>YouTube</span></span></a><span id="country-code">RU</span></ytd-topbar-logo-renderer></div>
+    <div id="center" class="ytd-masthead"><yt-searchbox><div class="ytSearchboxComponentInputBox"><input placeholder="Введите запрос"></div><button class="ytSearchboxComponentSearchButton">⌕</button></yt-searchbox></div>
+    <div id="end" class="ytd-masthead"><button class="yt-spec-button-shape-next--tonal">+ Создать</button><span>●</span></div>
+  </div></ytd-masthead></div>
+  <div id="columns">
+    <div id="guide-content" class="ytd-app"><ytd-guide-renderer><ytd-guide-section-renderer>
+      <ytd-guide-entry-renderer active><a id="endpoint" href="/"><tp-yt-paper-item><yt-icon>⌂</yt-icon><span class="title">Главная</span></tp-yt-paper-item></a></ytd-guide-entry-renderer>
+      <ytd-guide-entry-renderer><a id="endpoint" href="/feed/subscriptions"><tp-yt-paper-item><yt-icon>▤</yt-icon><span class="title">Подписки</span></tp-yt-paper-item></a></ytd-guide-entry-renderer>
+      <ytd-guide-entry-renderer><a id="endpoint" href="/feed/history"><tp-yt-paper-item><yt-icon>◷</yt-icon><span class="title">История</span></tp-yt-paper-item></a></ytd-guide-entry-renderer>
+    </ytd-guide-section-renderer></ytd-guide-renderer></div>
+    <ytd-browse page-subtype="home"><yt-chip-cloud-renderer>
+      <yt-chip-cloud-chip-renderer selected><span id="text">Все</span></yt-chip-cloud-chip-renderer>
+      <yt-chip-cloud-chip-renderer><span id="text">Видеоигры</span></yt-chip-cloud-chip-renderer>
+      <yt-chip-cloud-chip-renderer><span id="text">Новости</span></yt-chip-cloud-chip-renderer>
+    </yt-chip-cloud-renderer><ytd-rich-grid-renderer><div id="contents"></div></ytd-rich-grid-renderer>
+    <ytd-watch-flexy><div id="movie_player"><video hidden></video><button id="original">▶</button> 0:42 / 4:30</div>
+    <ytd-watch-metadata><h1>Заголовок ролика</h1><div id="subscribe-button"><button class="yt-spec-button-shape-next yt-spec-button-shape-next--filled"><span class="ytSpecButtonShapeNextButtonTextContent">Подписаться</span></button></div></ytd-watch-metadata>
+    <ytd-comments id="comments"><a id="author-text" href="/@demo">Зритель</a><p id="content-text">Комментарий</p></ytd-comments></ytd-watch-flexy>
+    </ytd-browse>
+  </div>
+</ytd-app>
+<script>
+const names = ["Ночная прогулка по городу", "Архив домашних видео", "История веб-дизайна", "Как устроен интернет", "В поисках заката"];
+for(let i=0;i<10;i++){
+ const color = ["#6686a1", "#c87e63", "#56656c", "#c5a169", "#7e9e90"][i%5];
+ document.getElementById("contents").insertAdjacentHTML("beforeend", `<ytd-rich-item-renderer><yt-lockup-view-model>
+ <yt-thumbnail-view-model style="background:${color}"><span class="duration">4:30</span></yt-thumbnail-view-model>
+ <yt-lockup-metadata-view-model><h3><a href="/watch?v=${i}" class="ytLockupMetadataViewModelTitle"><span class="yt-attributed-string-wiz">${names[i%5]}</span></a></h3>
+ <yt-content-metadata-view-model><div class="ytContentMetadataViewModelMetadataRow"><span class="ytContentMetadataViewModelMetadataText">Канал № ${i+1}</span></div><div class="ytContentMetadataViewModelMetadataRow">14 тыс. просмотров</div></yt-content-metadata-view-model>
+ </yt-lockup-metadata-view-model></yt-lockup-view-model></ytd-rich-item-renderer>`)
+}
+</script></body></html>

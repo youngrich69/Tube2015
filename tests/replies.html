@@ -1,0 +1,25 @@
+<ytd-comment-thread-renderer>
+  <ytd-comment-view-model id="comment">
+    <div id="main"><div id="header-author"><a id="author-text"><span>Пользователь</span></a> <span id="published-time-text"><a>неделю назад</a></span></div>
+    <div id="content-text">Ух, помню такой YouTube!</div>
+    <div id="reply-button-end"><button>Ответить</button></div></div>
+  </ytd-comment-view-model>
+  <div id="replies">
+    <ytd-comment-replies-renderer>
+      <div id="more-replies"><button aria-expanded="false">2 ответа</button></div>
+      <div id="subthread" hidden>
+        <ytd-comment-view-model is-reply>
+          <div id="author-thumbnail"><img alt="" style="border-radius:50%"></div>
+          <div id="main"><a id="author-text">Вася</a> <span id="published-time-text"><a>вчера</a></span><div id="content-text">И я!</div></div>
+          <div id="reply-button-end"><button>Ответить</button></div>
+        </ytd-comment-view-model>
+        <div class="ytSubThreadSubThreadContent">
+          <ytd-comment-view-model is-reply>
+            <div id="main"><a id="author-text">Петя</a> <span id="published-time-text"><a>сегодня</a></span><div id="content-text">А вот и тёмная тема.</div></div>
+            <div id="reply-dialog"><div id="contenteditable-root" contenteditable="true"></div></div>
+          </ytd-comment-view-model>
+        </div>
+      </div>
+    </ytd-comment-replies-renderer>
+  </div>
+</ytd-comment-thread-renderer>

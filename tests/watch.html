@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="ru" dark>
+<meta charset="utf-8">
+<title>Tube2015 — проверка страницы просмотра</title>
+<style>
+  /* Unstyled test page approximates the modern desktop layout, with oversized cards. */
+  * {box-sizing:border-box}
+  html,body {margin:0;background:#0f0f0f;color:white;font:14px/20px Arial,sans-serif}
+  ytd-app,ytd-masthead,ytd-watch-flexy,ytd-topbar-logo-renderer,ytd-watch-metadata,ytd-comments,
+  ytd-comment-thread-renderer,ytd-comments-header-renderer,ytd-watch-next-secondary-results-renderer,
+  ytd-item-section-renderer,yt-thumbnail-view-model,yt-content-metadata-view-model,ytd-channel-name {display:block}
+  a {text-decoration:none;color:inherit}
+  input,button {color:inherit;background:none;cursor:pointer;border:0;font:inherit}
+  button {padding:0 9px}
+  #container,#start,#end,yt-searchbox,#columns,#title,#top-row,#owner,ytd-video-owner-renderer,
+  #actions,ytd-menu-renderer,#top-level-buttons-computed,segmented-like-dislike-button-view-model,
+  yt-lockup-view-model,yt-lockup-metadata-view-model,ytd-comment-view-model {display:flex;align-items:center}
+  #container {height:56px;justify-content:space-between}
+  #start,#end {gap:15px}
+  #end {margin-inline-start:auto}
+  #guide-button {font-size:20px}
+  .ytSearchboxComponentInputBox {width:100%;height:40px;display:flex;align-items:center}
+  .ytSearchboxComponentSearchButton {font-size:21px}
+  .yt-spec-button-shape-next {border-radius:20px;height:36px;background:#333;padding:0 14px}
+  .user,#avatar,#author-thumbnail {flex:none;display:grid;place-items:center;color:white}
+  .user {background:#42795f;border-radius:50%;width:32px;height:32px}
+  #columns {padding:24px;gap:24px;align-items:flex-start}
+  #primary {flex:auto;min-width:0}
+  #secondary {flex:none;width:584px}
+  #player {aspect-ratio:16/9;width:100%;background:black}
+  #movie_player {position:relative;overflow:hidden;height:100%;color:white;font:13px Arial}
+  #movie_player>svg {display:block;width:100%;height:100%}
+  #controls {position:absolute;inset:auto 0 0;padding:26px 12px 6px;background:linear-gradient(transparent,#000d)}
+  #controls>div {height:3px;background:linear-gradient(to right,#e32722 0 29%,#fff9 29% 58%,#fffc 58% 59%,#fff4 59%)}
+  #controls button {height:34px;font-size:17px;color:#fff}
+  #controls span {float:right}
+  [theater] #full-bleed-container {height:85vh;width:100%;background:#000}
+  [theater] #player {height:100%}
+  [fullscreen] #player {position:fixed;inset:0;width:100vw;height:100vh;z-index:100}
+  #top-row {justify-content:space-between}
+  #title {gap:15px}
+  h1 {font:bold 21px/28px Arial}
+  #owner {gap:14px}
+  #avatar {width:36px;height:36px;border-radius:50%;background:#32648f;font-size:22px}
+  #upload-info {margin-inline-start:12px}
+  #owner-sub-count {font-size:12px;color:var(--yt-spec-text-secondary,#bbb)}
+  #actions-inner {display:flex}
+  #description {border-radius:16px;background:#292929;margin-top:12px;padding:14px}
+  #expand {display:block;width:100%;border-top:1px solid var(--yt-spec-outline,#777);margin-top:10px}
+  #comments {margin-top:22px}
+  #author-thumbnail {width:40px;height:40px;background:#387d7c;font-size:17px}
+  #count {margin-bottom:10px}
+  #related #contents {display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  yt-lockup-view-model {flex-direction:column;align-items:stretch}
+  .ytLockupViewModelContentImage,yt-thumbnail-view-model {position:relative;display:block;width:293px;min-width:293px;height:164px;border-radius:14px}
+  .duration {position:absolute;bottom:3px;right:3px;font:bold 11px/15px Arial;color:#fff;background:#000c;padding:0 3px}
+  .ytLockupViewModelMetadata {margin:12px 0}
+  .ytLockupMetadataViewModelTextContainer {flex:1;min-width:0}
+  .ytLockupMetadataViewModelMenuButton {font-size:19px}
+  h3 {margin:8px 0 5px;font-size:16px}
+  h3 a {display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+  .ytContentMetadataViewModelMetadataRow {color:#aaa;font:14px/20px Arial}
+  #chips {display:flex;gap:6px;margin:0 0 12px;white-space:nowrap}
+  #chips button {height:30px}
+</style>
+<body><ytd-app>
+<ytd-masthead><div id="container" class="ytd-masthead">
+  <div id="start"><button id="guide-button">☰</button><ytd-topbar-logo-renderer><div id="logo-icon"><span>YouTube</span></div></ytd-topbar-logo-renderer></div>
+  <div id="center" class="ytd-masthead"><yt-searchbox><div class="ytSearchboxComponentInputBox"><input placeholder="Введите запрос"></div><button class="ytSearchboxComponentSearchButton">⌕</button></yt-searchbox></div>
+  <div id="end"><button class="yt-spec-button-shape-next yt-spec-button-shape-next--tonal">+ Создать</button><span class="user">Е</span></div>
+</div></ytd-masthead>
+<ytd-watch-flexy is-two-columns_>
+<div id="full-bleed-container"></div>
+<div id="columns">
+  <div id="primary"><div id="primary-inner">
+    <div id="player"><div id="movie_player">
+      <video hidden></video>
+      <svg viewBox="0 0 854 480" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+        <defs>
+          <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#1d3858"/><stop offset=".54" stop-color="#837fa0"/><stop offset=".81" stop-color="#e5a28d"/><stop offset="1" stop-color="#ffc98a"/></linearGradient>
+          <linearGradient id="water" x2="0" y2="1"><stop stop-color="#917389"/><stop offset="1" stop-color="#1e3c56"/></linearGradient>
+          <linearGradient id="light" x2="0" y2="1"><stop stop-color="#ffcf89"/><stop offset="1" stop-color="#fc9948" stop-opacity="0"/></linearGradient>
+        </defs>
+        <rect width="854" height="350" fill="url(#sky)"/>
+        <circle cx="631" cy="257" r="44" fill="#ffedc4"/>
+        <path fill="#c67a79" d="M0 250 80 205 155 222 255 183 291 188 377 256 455 239 530 276 703 249 790 226 854 249V350H0Z"/>
+        <path fill="#7a617e" d="M0 217 115 192 170 217 232 200 333 258 436 286 505 275 565 306 675 264 721 271 854 205V350H0Z"/>
+        <path fill="#463e5e" d="M0 170 59 186 99 235 184 219 230 245 274 241 400 299 485 308 645 292 753 248 789 244 854 196V350H0Z"/>
+        <path fill="#2c354e" d="M0 207 172 264 220 259 343 313 385 318 493 344 610 314 754 288 854 251V350H0Z"/>
+        <rect y="344" width="854" height="136" fill="url(#water)"/>
+        <path fill="url(#light)" opacity=".8" d="M595 344h85l-25 5 30 1-38 4 52 1-58 5 32 3-21 3 32 4-47 2 36 4-26 2 41 4-46 3 20 3-9 7 12 28-69 3 24-7-43-1 29-5-39-2 21-5-16-3 30-2-52-6 55-4-36-5 17-3-51-2 51-6-41-1 69-6-41-4 44-3-26-4 27-8-25-1Z"/>
+        <path fill="#172436" d="M0 272 61 282 118 319 210 335 291 355 137 359 66 376 168 394 280 392 410 441 450 445 512 480H0Z"/>
+        <path fill="none" stroke="#172436" stroke-width="2" d="M503 125l8 3 8-6M524 113l7 2 6-5M542 136l6 2 6-5"/>
+      </svg>
+      <div id="controls"><div></div><button id="play">▶</button><button>◖))</button> 2:25 / 8:24 <span><button>⚙</button><button>⛶</button></span></div>
+    </div></div>
+    <div id="below"><ytd-watch-metadata><div id="above-the-fold">
+      <div id="title"><h1><yt-formatted-string>Кавказ на рассвете. Утро у горного озера</yt-formatted-string></h1><div id="info"><yt-formatted-string id="view-count">98 135 просмотров</yt-formatted-string></div></div>
+      <div id="top-row">
+        <div id="owner">
+          <ytd-video-owner-renderer><a id="avatar">В</a><div id="upload-info">
+            <ytd-channel-name id="channel-name"><a href="#channel">Выше облаков</a></ytd-channel-name>
+            <span id="owner-sub-count">8,9 тыс. подписчиков</span>
+          </div></ytd-video-owner-renderer>
+          <div id="subscribe-button"><button class="yt-spec-button-shape-next yt-spec-button-shape-next--filled">Подписаться</button></div>
+        </div>
+        <div id="actions"><div id="actions-inner"><ytd-menu-renderer id="menu"><div id="top-level-buttons-computed">
+          <segmented-like-dislike-button-view-model><button class="yt-spec-button-shape-next" aria-pressed="false">👍 1 426</button><button class="yt-spec-button-shape-next">👎</button></segmented-like-dislike-button-view-model>
+          <button class="yt-spec-button-shape-next" id="share">↗ Поделиться</button>
+          <button class="yt-spec-button-shape-next">＋ Сохранить</button>
+          <button class="yt-spec-button-shape-next">⋯ Ещё</button>
+        </div></ytd-menu-renderer></div></div>
+      </div>
+      <div id="bottom-row"><div id="description"><div id="description-inner">
+        <div id="info">Опубликовано 14 мая 2015 г.</div>
+        <div id="description-inline-expander">Поход к озеру и первые лучи солнца над Главным Кавказским хребтом.</div>
+        <button id="expand" aria-expanded="false">Ещё</button>
+      </div></div></div>
+    </div></ytd-watch-metadata>
+    <ytd-comments id="comments">
+      <ytd-comments-header-renderer><div id="count"><yt-formatted-string>Комментарии • 28</yt-formatted-string></div></ytd-comments-header-renderer>
+      <ytd-comment-thread-renderer><ytd-comment-view-model id="comment">
+        <div id="author-thumbnail">И</div><div id="main">
+          <div id="header-author"><a id="author-text">Илья Воронин</a> <span id="published-time-text"><a>3 часа назад</a></span></div>
+          <div id="content-text">Как точно переданы цвета неба! А в какой месяц вы снимали?</div>
+          <div id="reply-button-end"><button>Ответить</button></div>
+        </div>
+      </ytd-comment-view-model></ytd-comment-thread-renderer>
+    </ytd-comments>
+    </div>
+  </div></div>
+  <div id="secondary"><div id="secondary-inner"><div id="related">
+    <ytd-watch-next-secondary-results-renderer>
+      <yt-chip-cloud-renderer><div id="chips"><button aria-pressed="true">Все</button><button>Похожие видео</button><button>Из ваших подписок</button></div></yt-chip-cloud-renderer>
+      <ytd-item-section-renderer is-grid-view-enabled secondary-grid-columns="2"><div id="contents"></div></ytd-item-section-renderer>
+    </ytd-watch-next-secondary-results-renderer>
+  </div></div></div>
+</div></ytd-watch-flexy></ytd-app>
+<script>
+  const items=[
+    ['Дорога в Домбай. Перевал Гумбаши','Выше облаков','45 695 просмотров','7:26'],
+    ['Белые ночи Петербурга. Прогулка по набережной Невы','Город изнутри','54 872 просмотра','12:09'],
+    ['Пять дней на Алтае','Путь на восток','134 412 просмотров','8:06'],
+    ['Как снять рассвет в горах','Фото и путешествия','51 329 просмотров','14:49'],
+    ['Путешествие на край земли. Камчатка','Дальше на север','18 983 просмотра','9:55'],
+    ['Туман над Ладогой','Северная тропа','65 431 просмотр','10:22'],
+    ['По Чуйскому тракту на машине','Горные дороги','74 825 просмотров','17:50'],
+    ['Озёра Архыза с высоты','Выше облаков','83 247 просмотров','6:27'],
+    ['Зимний лес Карелии','Северная тропа','12 465 просмотров','11:01'],
+    ['Встречаем закат у подножия Эльбруса','Высота','128 462 просмотра','4:18'],
+    ['Летний Байкал','Ветер странствий','32 890 просмотров','15:53']
+  ];
+  items.forEach(([title,channel,views,time],i)=>{
+    const hue=[171,232,29,12,216,187,156,202,181,9,201][i], peak=12+(i*7)%27;
+    document.querySelector('#contents').insertAdjacentHTML('beforeend',`
+      <yt-lockup-view-model class="ytLockupViewModelHost ytLockupViewModelVertical">
+        <a href="#video-${i}" class="ytLockupViewModelContentImage"><yt-thumbnail-view-model class="ytThumbnailViewModelHost">
+          <svg viewBox="0 0 120 68" width="100%" height="100%">
+            <rect width="120" height="68" fill="hsl(${hue},46%,73%)"/>
+            <circle cx="${23+(i*23)%79}" cy="${16+i%14}" r="8" fill="#fff0ca"/>
+            <path fill="hsl(${hue},32%,50%)" d="M0 41L36 ${peak} 70 37 91 ${46-peak} 120 36V68H0Z"/>
+            <path fill="hsl(${hue},36%,28%)" d="M0 31L34 44 46 36 77 47 120 ${peak}V68H0Z"/>
+            <path fill="hsl(${hue},41%,17%)" d="M0 54L72 59 120 43V68H0Z"/>
+          </svg>
+          <span class="duration">${time}</span></yt-thumbnail-view-model></a>
+        <div class="ytLockupViewModelMetadata"><yt-lockup-metadata-view-model>
+          <div class="ytLockupMetadataViewModelTextContainer">
+            <h3><a class="ytLockupMetadataViewModelTitle" href="#video-${i}">${title}</a></h3>
+            <yt-content-metadata-view-model><div class="ytContentMetadataViewModelMetadataRow">${channel}</div>
+              <div class="ytContentMetadataViewModelMetadataRow">${views}</div></yt-content-metadata-view-model>
+          </div><button class="ytLockupMetadataViewModelMenuButton">⋮</button>
+        </yt-lockup-metadata-view-model></div>
+      </yt-lockup-view-model>`);
+  });
+</script>
+</body></html>
