@@ -31,6 +31,11 @@ try {
       assert.doesNotMatch(source,/\b(WebSocket|eval|sendBeacon)\s*\(/);
       if(name===spec.background.service_worker) {
         assert.deepEqual(source.match(/https:\/\/[^"]+/g),["https://returnyoutubedislikeapi.com/votes?videoId="]);
+      } else if (name==="content.js") {
+        const readWatch='fetch(location.origin+"/watch?v="+state.id,';
+        assert.ok(source.includes(readWatch));
+        assert.match(source,/credentials:"omit",mode:"same-origin",redirect:"error",referrerPolicy:"no-referrer"/);
+        assert.doesNotMatch(source.replace(readWatch,""),/\b(fetch|xmlHttpRequest)\s*\(/i);
       } else assert.doesNotMatch(source,/\b(fetch|xmlHttpRequest)\s*\(/i);
     }
     if(name.endsWith(".css")) assert.doesNotMatch(bytes.toString(),/@import|url\s*\(/i);
