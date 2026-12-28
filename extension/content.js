@@ -13,7 +13,8 @@
   const id = "tube2015-switch";
   let enabled = true, dark = false, canSave = true, revision = 0;
   let host, power, palette, style, sheet, waiting, parentWatch;
-  let banner, bannerWatch, bannerTimer;
+  const endBar = "ytd-masthead #end, #masthead-container #end.ytd-masthead";
+  let banner, bannerWatch, bannerTimer, homeIntersection, shortcut, startHero, stopHero;
 
   // One shared clock for the 3D pose, the paper plane and the button. No
   // animated-image frame delays, page-wide observers or changes to the player.
@@ -127,7 +128,10 @@
       }
       task = window.requestAnimationFrame(draw);
     }
-    if (typeof window.Image.prototype.decode !== "function" || document.hidden) return;
+    if (typeof window.Image.prototype.decode !== "function" || document.hidden) {
+      peek.remove();
+      return;
+    }
     motion.addEventListener?.("change", finish);
     document.addEventListener("visibilitychange", finish);
     ad.setAttribute("data-intro", "loading");
@@ -135,6 +139,7 @@
     Promise.all([preload(0), preload(1), preload(2)]).then(() => {
       if (!stopped) task = window.requestAnimationFrame(draw);
     });
+    return finish;
   }
 
   function makeBanner() {
@@ -156,6 +161,7 @@
     art.alt = "";
     art.draggable = false;
     art.src = tube2015SamovarArt.still;
+    art.decode?.().catch(() => {});
     stage.append(art);
     const copy = element("div", "copy");
     const title = element("div", "headline");
@@ -205,31 +211,69 @@
     action.append(link, channel);
     panel.append(stage, copy, action);
     ad.append(panel);
-    playIntro(ad, stage, panel, plane);
+    startHero = () => { stopHero = playIntro(ad, stage, panel, plane); };
+    link.setAttribute("aria-label", "Перейти на SamovarVPN в Telegram");
     return ad;
   }
 
+  // The desktop masthead stays mounted across watch, theater, Shorts and
+  // search. Keep its compact promotion out of the player and the search form.
   function syncBanner(attempt = 0) {
-    if (bannerTimer) { clearTimeout(bannerTimer); bannerTimer = null; }
+    clearTimeout(bannerTimer);
     bannerWatch?.disconnect();
-    if (!enabled || location.pathname !== "/") {
+    if (!enabled || /^\/(embed|live_chat|live_chat_replay|iframe_api|player_api)(\/|$)/.test(location.pathname)) {
+      homeIntersection?.disconnect();
+      shortcut?.remove();
+      stopHero?.();
       banner?.remove();
       return;
     }
-    const home = document.querySelector('ytd-browse[page-subtype="home"]:not([hidden])');
-    const filters = home?.querySelector("ytd-feed-filter-chip-bar-renderer, :scope > yt-chip-cloud-renderer, ytd-rich-grid-renderer > #header yt-chip-cloud-renderer");
-    const row = filters?.closest("ytd-rich-grid-renderer > #header") || filters;
-    if (!row) {
-      banner?.remove();
-      // The home renderer is hydrated asynchronously, sometimes after navigation.
-      if (attempt < 18) bannerTimer = setTimeout(() => syncBanner(attempt + 1), Math.min(80 * 2 ** attempt, 1000));
-      return;
+    const onHome = location.pathname === "/";
+    const home = onHome && document.querySelector('ytd-browse[page-subtype="home"]:not([hidden])');
+    const filters = home && home.querySelector("ytd-feed-filter-chip-bar-renderer, :scope > yt-chip-cloud-renderer, ytd-rich-grid-renderer > #header yt-chip-cloud-renderer");
+    const row = filters && (filters.closest("ytd-rich-grid-renderer > #header") || filters);
+    const bar = document.querySelector(endBar);
+    if ((!bar || (onHome && !row)) && attempt < 18) {
+      bannerTimer = setTimeout(() => syncBanner(attempt + 1), Math.min(80 * 2 ** attempt, 1000));
     }
+    if (!row && !bar) { banner?.remove(); shortcut?.remove(); return; }
     banner ||= makeBanner();
-    if (row.previousElementSibling !== banner) row.before(banner);
-    // Watch only the row's siblings, never the videos or infinite-scroll subtree.
     bannerWatch ||= new MutationObserver(() => syncBanner());
-    bannerWatch.observe(row.parentNode, { childList: true });
+    if (row) {
+      banner.removeAttribute("data-compact");
+      if (row.previousElementSibling !== banner) row.before(banner);
+      if (startHero) { startHero(); startHero = null; }
+      // When the large creative scrolls above the viewport, the header gets a
+      // small link. The original card remains in flow so the page never jumps.
+      if (window.IntersectionObserver) {
+        homeIntersection ||= new window.IntersectionObserver(([entry]) => {
+          if (!enabled || location.pathname !== "/" || banner.hasAttribute("data-compact")) return;
+          const end = document.querySelector(endBar);
+          if (!entry.isIntersecting && entry.boundingClientRect.bottom <= 56 && end) {
+            if (!shortcut) {
+              shortcut = banner.querySelector(".tube2015-telegram").cloneNode(true);
+              shortcut.id = "tube2015-samovar-shortcut";
+              shortcut.addEventListener("click", event => event.stopPropagation());
+            }
+            if (shortcut.parentNode !== end) end.prepend(shortcut);
+          } else shortcut?.remove();
+        }, {rootMargin: "-56px 0px 0px 0px"});
+        homeIntersection.observe(banner);
+      }
+      bannerWatch.observe(row.parentNode, {childList:true});
+    } else {
+      homeIntersection?.disconnect();
+      shortcut?.remove();
+      stopHero?.();
+      banner.setAttribute("data-compact", "");
+      if (banner.parentNode !== bar) bar.prepend(banner);
+      bannerWatch.observe(bar, {childList:true});
+    }
+    // YouTube occasionally replaces the whole masthead instead of its buttons.
+    for (const node of [bar?.parentNode, bar?.closest?.("ytd-masthead")?.parentNode,
+                        row?.parentNode?.parentNode]) {
+      if (node && node !== document.body) bannerWatch.observe(node, {childList:true});
+    }
   }
 
   // Load the same static Roboto outlines on Windows and macOS. Binary font
@@ -384,6 +428,150 @@
     balanceRows();
   }
 
+  // Desktop YouTube sometimes puts its view count inside the title row and
+  // sometimes wraps both in extra divs. Annotate the real nodes, never copy a
+  // title from document.title or replace YouTube's controls.
+  let watchHeader, watchObserver, watchTimer;
+  const headerMarkers = new Map();
+  // Keep YouTube's actual event targets, accessible names and menu state.
+  // Never infer "subscribed" just from a disabled button or its colour.
+  function markSubscribe(next) {
+    const owner = watchHeader?.querySelector("#top-row #owner:has(#subscribe-button)") ||
+      watchHeader?.querySelector("#owner:has(#subscribe-button, subscribe-button-view-model, ytd-subscribe-button-renderer)");
+    if (!owner) return;
+    const area = owner.querySelector(":scope > #subscribe-button:not([hidden])") || owner.querySelector("#subscribe-button:not([hidden])") ||
+      owner.querySelector("subscribe-button-view-model,ytd-subscribe-button-renderer");
+    if (!area || area.hidden) return;
+    const lang = document.documentElement.lang.toLowerCase().split("-")[0];
+    const labels = {
+      en: ["Subscribe","Subscribed"], ru: ["Подписаться","Вы подписаны"],
+      uk: ["Підписатися","Ви підписані"], hi: ["सदस्यता लें","सदस्यता ली"],
+      de: ["Abonnieren","Abonniert"], es: ["Suscribirme","Suscrito"],
+      fr: ["S’abonner","Abonné"], pt: ["Inscrever-se","Inscrito"]
+    }[lang];
+    const buttons = area.matches("button") ? [area] :
+      [...area.querySelectorAll('button,[role="button"]')].filter(btn =>
+        !btn.matches('[hidden]') && !btn.closest('ytd-menu-popup-renderer,[role=menu],tp-yt-paper-listbox') &&
+        !btn.parentElement.closest("button") && !area.contains(btn.closest("[hidden]")));
+    if (!buttons.length) return;
+    const btn = buttons.find(n => n.matches("button") && n.getClientRects().length) ||
+      buttons.find(n => n.matches("button")) || buttons[0];
+    const visible = btn.textContent.trim().replace(/\s+/g," ");
+    const name = btn.getAttribute("aria-label") || btn.title || visible;
+    const known = labels?.findIndex(word => word.toLocaleLowerCase() === visible.toLocaleLowerCase()) ?? -1;
+    const inactive = known === 0 || /^(subscribe\b|подписаться|подпишитесь|підписатися|abonnieren\b)/i.test(name);
+    const active = btn.closest('[subscribed]:not([subscribed="false"]),[is-subscribed]:not([is-subscribed="false"])') ||
+      btn.getAttribute("aria-pressed") === "true" || known === 1 ||
+      /unsubscrib|subscribed|отписаться|вы подписаны|подписка оформлена|уведомлен|current setting|notifications?\b/i.test(name);
+    const subscribed = !!active || (!inactive && !!(
+      btn.matches('[aria-haspopup=true],[aria-haspopup=menu],[class*="--tonal"],[class*="NextTonal"]') ||
+      area.querySelector('notification-preference-button-view-model,yt-subscription-notification-toggle-button-renderer,[class*="Dropdown"],[class*="dropdown"],[class*="railing-icon"],[class*="railingIcon"]') ||
+      (!visible && btn.querySelector('svg,yt-icon'))));
+    const text = labels?.[subscribed ? 1 : 0] || (visible && visible.length < 30 ? visible : subscribed ? "Subscribed" : "Subscribe");
+    // Paint the slot; the transparent native button still owns the entire
+    // hit target, keyboard, live state, and the notification menu.
+    const split = buttons.some(n=>n!==btn && !n.contains(btn) && !btn.contains(n) && n.getClientRects().length);
+    const face = split ? btn : area;
+    if (!split && area.id === "subscribe-button") {
+      next.set(owner,subscribed ? "following" : "available");
+      if (owner.getAttribute("data-yt15-label") !== text) owner.setAttribute("data-yt15-label",text);
+    }
+    next.set(face,subscribed ? "subscribed" : "subscribe");
+    if (face.getAttribute("data-yt15-label") !== text) face.setAttribute("data-yt15-label",text);
+    if (face !== btn) next.set(btn,"subscribe-target");
+  }
+
+  let alignFrame;
+  function alignWatchAvatar() {
+    alignFrame = null;
+    const owner = watchHeader?.querySelector("#top-row #owner");
+    const anchor = owner?.querySelector("#avatar");
+    const image = anchor?.querySelector("img");
+    if (!image || !anchor.offsetWidth) return;
+    // Some avatar frames are translated upwards by the site's live badge.
+    // Compare actual positions; don't move a correctly aligned avatar.
+    const target = owner.getBoundingClientRect(), actual = image.getBoundingClientRect();
+    if (Math.abs(target.height - 48) > 2 || Math.abs(actual.height-48)>2) return;
+    const prior = parseFloat(anchor.style.getPropertyValue("--tube2015-avatar-offset")) || 0;
+    const offset = Math.round(target.top - actual.top + prior);
+    if (Math.abs(offset) <= 18 && offset !== prior) anchor.style.setProperty("--tube2015-avatar-offset",offset+"px");
+  }
+  function markWatchHeader() {
+    const next = new Map();
+    const h1 = watchHeader?.querySelector("h1");
+    if (h1) {
+      const title = h1.closest("#title") || h1;
+      const infoSelector = "#info,#info-container,#view-count,#metadata-line,yt-view-count-renderer," +
+        "yt-content-metadata-view-model,[class*='MetadataRow'],[class*='metadata-row']";
+      const hasCount = el => el.matches(infoSelector) || el.querySelector(infoSelector) ||
+        /[0-9].{0,20}(?:views?\b|просмотр|बार देखा|Aufrufe|vues|visualizaciones|visualizações|перегляд|再生|조회)/iu.test(el.textContent);
+      let item = h1, root = title, stats;
+      // Stop at the heading row. Never treat the description, action menu
+      // or a badge attached to the channel as a view count.
+      for (let i = 0; i < 7 && item.parentElement; i++) {
+        const group = item.parentElement;
+        if (group === watchHeader || group.querySelector("#owner,#actions,#bottom-row")) break;
+        stats = Array.from(group.children).find(s => s !== item &&
+          !s.matches("[hidden],script,style,template,button,yt-icon") && hasCount(s));
+        if (stats) { root = group; break; }
+        item = group;
+      }
+      for (let node = h1; node && node !== watchHeader; node = node.parentElement) {
+        next.set(node, "title");
+        if (node === root || (node === title && !stats)) break;
+      }
+      next.set(root,"heading");
+      if (stats) {
+        next.set(stats, "views");
+        for (const el of stats.querySelectorAll("span,yt-formatted-string,yt-attributed-string,div")) {
+          if (el.childElementCount || el.closest("#tube2015-rating")) continue;
+          const line = el.textContent.trim();
+          if (line.length < 42 && /(?:\bago$|назад$|पहले$|^vor\s|^il y a\s)/iu.test(line) &&
+              !/views?|просмотр/iu.test(line)) next.set(el,"age");
+        }
+      }
+    }
+    markSubscribe(next);
+    if (watchHeader && !alignFrame && typeof requestAnimationFrame==="function")
+      alignFrame=requestAnimationFrame(alignWatchAvatar);
+    for (const [node] of headerMarkers) {
+      if (!next.has(node)) {
+        node.removeAttribute("data-yt15-watch");
+        node.removeAttribute("data-yt15-label");
+      }
+    }
+    headerMarkers.clear();
+    for (const [node, kind] of next) {
+      if (node.getAttribute("data-yt15-watch") !== kind) node.setAttribute("data-yt15-watch",kind);
+      headerMarkers.set(node,kind);
+    }
+  }
+  function syncWatchMetadata(attempt = 0) {
+    clearTimeout(watchTimer);
+    const active = enabled && /^\/(watch|live|clip)(\/|$)/.test(location.pathname);
+    const header = active && document.querySelector(
+      ':is(ytd-watch-flexy,ytd-watch-fixie):not([hidden]) ytd-watch-metadata:not([hidden])');
+    if (watchHeader !== header) {
+      watchObserver?.disconnect();
+      watchHeader?.querySelector("#owner #avatar")?.style.removeProperty("--tube2015-avatar-offset");
+      watchHeader = header || null;
+      if (header) {
+        watchObserver ||= new MutationObserver(records => {
+          if (records.some(({target}) => !(target.parentElement || target).closest?.("#bottom-row,#description,#actions")))
+            markWatchHeader();
+          tube2015Ratings(watchHeader,!!userCSS);
+        });
+        watchObserver.observe(header,{childList:true,subtree:true,characterData:true,
+          attributeFilter:["hidden","subscribed","is-subscribed","aria-pressed","aria-checked","aria-label","aria-haspopup"]});
+      }
+    }
+    if (header || headerMarkers.size) markWatchHeader();
+    tube2015Ratings(header,!!userCSS);
+    if (active && !header && attempt < 10 && document.body) {
+      watchTimer = setTimeout(() => syncWatchMetadata(attempt + 1), Math.min(80 * 2 ** attempt,1000));
+    }
+  }
+
   function applyTheme() {
     const root = document.documentElement;
     if (enabled) {
@@ -396,11 +584,12 @@
     useFonts(enabled);
     syncFeed();
     syncBanner();
+    syncWatchMetadata();
     if (!power) return;
     const note = canSave ? "" : " · Не удалось сохранить настройку";
     power.setAttribute("aria-pressed", String(enabled));
-    power.title = (enabled ? "Выключить тему 2015" : "Включить тему 2015") + note;
-    palette.title = (dark ? "Включить светлую тему 2015" : "Включить тёмную тему 2015") + note;
+    power.title = (enabled ? "Выключить тему 2015" : "Включить тему 2015") + " · Tube2015 1.6.0" + note;
+    palette.title = (dark ? "Включить светлую тему 2015" : "Включить тёмную тему 2015") + " · Tube2015 1.6.0" + note;
     palette.setAttribute("aria-label", palette.title);
     palette.setAttribute("data-dark", String(dark));
     host.setAttribute("data-dark", String(dark && enabled));
@@ -520,7 +709,7 @@
 
   function attach() {
     if (host?.isConnected) return true;
-    const bar = document.querySelector("ytd-masthead #end, #masthead-container #end.ytd-masthead");
+    const bar = document.querySelector(endBar);
     if (!bar) return false;
     if (!host) makeSwitch();
     bar.prepend(host);
@@ -563,6 +752,12 @@
     loadPreference();
     sync();
     document.addEventListener("yt-navigate-finish", sync);
+    document.addEventListener("load",e=>{
+      if (watchHeader && e.target.matches?.("#owner #avatar img") && watchHeader.contains(e.target))
+        alignWatchAvatar();
+    },true);
+    document.addEventListener("yt-page-type-changed", sync);
+    window.addEventListener("popstate", sync);
     document.addEventListener("yt-page-data-updated", sync);
     document.addEventListener("DOMContentLoaded", sync, { once: true });
     window.addEventListener("pageshow", event => {

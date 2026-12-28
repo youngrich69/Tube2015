@@ -18,7 +18,7 @@ html[data-yt15="on"] :is(ytd-watch-flexy, ytd-watch-fixie):not([fullscreen]) ytd
   .yt-core-attributed-string, .yt-attributed-string-wiz
 ) {
   color: #222 !important;
-  font: 400 24px/1.25 var(--yt15-font) !important;
+  font: 400 22px/28px var(--yt15-font) !important;
   letter-spacing: normal !important;
 }
 

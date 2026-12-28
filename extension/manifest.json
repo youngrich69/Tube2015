@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "Tube2015",
-  "version": "1.5.2",
-  "description": "YouTube в стиле 2015 года. Светлая и тёмная темы. На главной показывается баннер SamovarVPN.",
+  "version": "1.6.0",
+  "description": "YouTube в стиле 2015 года. Светлая и тёмная темы. С баннером SamovarVPN на страницах YouTube.",
   "icons": {
     "48": "icons/icon-48.png",
     "96": "icons/icon-96.png",
@@ -44,13 +44,21 @@
         "classic-watch.css",
         "related.css",
         "comments.css",
-        "samovar.css"
+        "samovar.css",
+        "actions.css"
       ],
       "js": [
         "fonts.js",
         "samovar-art.js",
+        "ratings.js",
         "content.js"
       ]
     }
-  ]
+  ],
+  "host_permissions": [
+    "https://returnyoutubedislikeapi.com/*"
+  ],
+  "background": {
+    "service_worker": "ratings-api.js"
+  }
 }

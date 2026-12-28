@@ -103,8 +103,8 @@ html[data-yt15="on"] ytd-topbar-logo-renderer #logo-icon {
   position: relative !important;
   box-sizing: border-box !important;
   display: block !important;
-  flex: 0 0 72px !important;
-  width: 72px !important;
+  flex: 0 0 77px !important;
+  width: 77px !important;
   height: 34px !important;
   padding: 0 !important;
   margin: 0 !important;
@@ -119,22 +119,24 @@ html[data-yt15="on"] ytd-topbar-logo-renderer #logo-icon::after {
   position: absolute !important;
   top: 50% !important;
   pointer-events: none !important;
-  font: bold 25px/30px "Arial Narrow", "Helvetica Neue", Arial, sans-serif !important;
+  font: 700 26px/30.5px var(--yt15-font) !important;
   letter-spacing: -1.4px !important;
   text-align: center !important;
-  transform: translateY(-50%) scaleX(.8);
+  transform: translateY(-50%) scaleX(.7);
   direction: ltr !important;
 }
 html[data-yt15="on"] ytd-topbar-logo-renderer #logo-icon::before {
   content: "You" / "";
-  left: -5px;
-  width: 38px;
+  left: 0;
+  width: 44px;
+  transform-origin: left center;
   color: #202020;
 }
 html[data-yt15="on"] ytd-topbar-logo-renderer #logo-icon::after {
   content: "Tube" / "";
-  left: 25px;
-  width: 50px;
+  right: 0;
+  width: 63px;
+  transform-origin: right center;
   color: #fff;
   background: linear-gradient(#e62d27, #bf171d 82%);
   border-radius: 18% / 16%;
@@ -166,6 +168,7 @@ html[data-yt15="on"] ytd-topbar-logo-renderer:has(#logo-icon) #country-code {
   position: relative !important;
   inset: -10px auto auto !important;
   margin: 0 !important;
+  margin-inline-start: 3px !important;
   padding: 0 !important;
   align-self: center !important;
   transform: none !important;
@@ -643,29 +646,31 @@ html[data-yt15="on"] #home-page-skeleton .rich-grid-renderer-contents {
   margin-inline: auto !important;
 }
 
-/* In the December capture the menu precedes the logo, and the search
-   field starts above the edge of the expanded guide. Keep native targets. */
-@media (min-width: 900px) {
-  html[data-yt15="on"] ytd-masthead #start:has(> ytd-topbar-logo-renderer) {
-    gap: 5px !important;
-    padding-inline-start: 0 !important;
-    & > #guide-button {
-      order: -1 !important;
-      margin-inline: 0 !important;
-      color: var(--yt15-muted) !important;
-    }
-    & > #guide-button :is(yt-icon,svg) {
-      width: 18px !important;
-      height: 18px !important;
-    }
-    & > #guide-button:hover :is(yt-icon,svg) { color: var(--yt15-red) !important; }
+/* Keep both native controls. In the 2015 watch header the wordmark comes
+   first, then the menu. Center the pair in the space above the guide. */
+html[data-yt15="on"] ytd-masthead #start:has(> ytd-topbar-logo-renderer) {
+  gap: 5px !important;
+  padding-inline-start: clamp(8px, 10vw - 80px, 36px) !important;
+  & > ytd-topbar-logo-renderer { order: -1 !important; }
+  & > #guide-button {
+    order: 0 !important;
+    margin-inline: 0 !important;
+    color: var(--yt15-muted) !important;
   }
+  & > #guide-button :is(yt-icon,svg) {
+    width: 18px !important;
+    height: 18px !important;
+  }
+  & > #guide-button:hover :is(yt-icon,svg) { color: var(--yt15-red) !important; }
 }
 @media (min-width: 1150px) {
   html[data-yt15="on"] ytd-masthead #container.ytd-masthead:has(#start > ytd-topbar-logo-renderer) {
     column-gap: 0 !important;
     & > #start {
       flex: 0 0 calc(240px - clamp(4px, 1.2vw, 20px)) !important;
+      justify-content: center !important;
+      padding-inline-start: 0 !important;
+      padding-inline-end: clamp(4px, 1.2vw, 20px) !important;
       box-sizing: border-box !important;
     }
     & > #center.ytd-masthead {

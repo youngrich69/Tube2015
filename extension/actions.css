@@ -1,0 +1,252 @@
+/* Late 2015 watch actions. Keep the native button, accessible name, click
+   handling and live counter. Replace only the small artwork in the button. */
+html[data-yt15="on"] :is(ytd-watch-flexy,ytd-watch-fixie):not([fullscreen]) ytd-watch-metadata #actions:not([hidden]) {
+  --action-ink: #747474;
+  --action-thumb: polygon(0 38%, 20% 38%, 20% 96%, 0 96%, 0 38%, 27% 38%,
+    49% 12%, 51% 0, 61% 0, 66% 8%, 66% 16%, 61% 35%, 92% 35%, 99% 40%,
+    100% 50%, 86% 91%, 81% 96%, 27% 96%, 27% 38%);
+  --action-add: polygon(44% 1%, 56% 1%, 56% 44%, 99% 44%, 99% 56%, 56% 56%,
+    56% 99%, 44% 99%, 44% 56%, 1% 56%, 1% 44%, 44% 44%);
+
+  /* More and Save are sometimes in a separate sibling of the main row.
+     Allow each action to participate in the same flex layout on those builds. */
+  & :is(ytd-menu-renderer,#top-level-buttons-computed):not([hidden]) {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    flex-wrap: wrap !important;
+    gap: 0 7px !important;
+  }
+  & ytd-menu-renderer:has(> :is(#flexible-item-buttons,#button-shape,#button):not([hidden]))
+      > #top-level-buttons-computed:not([hidden]) {
+    display: contents !important;
+  }
+  & :is(#top-level-buttons-computed,#flexible-item-buttons) > :is(yt-button-view-model,ytd-button-renderer,
+      button-view-model,ytd-toggle-button-renderer,yt-button-shape) {
+    margin: 0 !important;
+  }
+  & :is(#top-level-buttons-computed,ytd-menu-renderer) > :is(
+      segmented-like-dislike-button-view-model, yt-segmented-like-dislike-button-view-model,
+      ytd-segmented-like-dislike-button-renderer, ytd-segmented-like-dislike-button-view-model,
+      [class*="SegmentedLikeDislikeButtonViewModelHost"]) {
+    order: 5 !important;
+    margin: 0 !important;
+    margin-inline-start: auto !important;
+    flex: none !important;
+    align-self: center !important;
+  }
+  & :is(#top-level-buttons-computed,ytd-menu-renderer) > :is(#button-shape,#button) {
+    order: 2 !important;
+    margin: 0 !important;
+  }
+  & :is(#top-level-buttons-computed,ytd-menu-renderer) > :is(
+      #flexible-item-buttons:has(button[aria-label^="Save" i],button[aria-label^="Сохран"],button[aria-label^="सेव"]),
+      yt-button-view-model:has(button[aria-label^="Save" i],button[aria-label^="Сохран"],button[aria-label^="सेव"]),
+      button[aria-label^="Save" i],button[aria-label^="Сохран"],button[aria-label^="सेव"]) {
+    order: -1 !important;
+  }
+
+  /* Identify the two halves by element or slot, including the renderer that
+     wraps the old like animation in a much larger SVG viewport. */
+  & :is(like-button-view-model,yt-like-button-view-model,dislike-button-view-model,
+      yt-dislike-button-view-model,#segmented-like-button,#segmented-dislike-button) button,
+  & :is(segmented-like-dislike-button-view-model,yt-segmented-like-dislike-button-view-model,
+      ytd-segmented-like-dislike-button-renderer,ytd-segmented-like-dislike-button-view-model)
+      > button:has(svg,yt-icon) {
+    --action-original: none;
+    --action-glyph: "";
+    --action-shape: var(--action-thumb);
+  }
+  & :is(dislike-button-view-model,yt-dislike-button-view-model,#segmented-dislike-button) button,
+  & :is(segmented-like-dislike-button-view-model,yt-segmented-like-dislike-button-view-model,
+      ytd-segmented-like-dislike-button-renderer,ytd-segmented-like-dislike-button-view-model)
+      > button:nth-of-type(2) {
+    --action-flip: rotate(180deg);
+  }
+  & :is(like-button-view-model,yt-like-button-view-model,dislike-button-view-model,
+      yt-dislike-button-view-model,#segmented-like-button,#segmented-dislike-button) {
+    margin: 0 !important;
+    vertical-align: middle !important;
+  }
+
+  /* Preserve native localized labels when present. A compact icon-only
+     action gets the short 2015 caption if its accessible name is recognized. */
+  & button:is([aria-label^="Save" i],[aria-label^="Сохран"],[aria-label^="सेव"]) {
+    --action-original: none;
+    --action-glyph: "";
+    --action-shape: var(--action-add);
+    --action-caption: "Add to";
+    &:lang(ru) { --action-caption: "Добавить"; }
+    &:lang(hi) { --action-caption: "सेव करें"; }
+  }
+  & button:is([aria-label="Share" i],[aria-label="Поделиться"],[aria-label="शेयर करें"]) {
+    --action-original: none;
+    --action-glyph: "";
+    --action-shape: none;
+    --action-caption: "Share";
+    &:lang(ru) { --action-caption: "Поделиться"; }
+    &:lang(hi) { --action-caption: "शेयर करें"; }
+    --action-paint:
+        radial-gradient(circle at 23% 50%, currentColor 0 2.65px, transparent 3.15px),
+        radial-gradient(circle at 77% 17%, currentColor 0 2.65px, transparent 3.15px),
+        radial-gradient(circle at 77% 83%, currentColor 0 2.65px, transparent 3.15px),
+        linear-gradient(-31deg, transparent 43%, currentColor 44% 56%, transparent 57%) center 25% / 54% 36% no-repeat,
+        linear-gradient(31deg, transparent 43%, currentColor 44% 56%, transparent 57%) center 75% / 54% 36% no-repeat;
+  }
+  & button:is([aria-label="More" i],[aria-label="More actions" i],[aria-label="More options" i],
+      [aria-label="Ещё"],[aria-label="Еще"],[aria-label="Другие действия"],
+      [aria-label="Дополнительные действия"],[aria-label="ज़्यादा कार्रवाइयां"]) {
+    --action-original: none;
+    --action-glyph: "";
+    --action-shape: none;
+    --action-caption: "More";
+    &:lang(ru) { --action-caption: "Ещё"; }
+    &:lang(hi) { --action-caption: "और"; }
+    --action-paint: radial-gradient(circle, currentColor 0 1.7px, transparent 2.2px) left center / 6px 6px repeat-x;
+  }
+
+  & :is(#actions-inner,#menu,ytd-menu-renderer) button:not([hidden]) {
+    display: inline-flex !important;
+    flex: none !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 5px !important;
+    box-sizing: border-box !important;
+    min-width: 30px !important;
+    width: auto !important;
+    min-height: 30px !important;
+    height: 30px !important;
+    margin: 0 !important;
+    padding: 0 6px !important;
+    border: 0 !important;
+    border-radius: 1px !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    font: 400 12px/18px var(--yt15-font) !important;
+    color: var(--action-ink) !important;
+    white-space: nowrap !important;
+    vertical-align: middle !important;
+    &:enabled:not([aria-disabled="true"], [aria-pressed="true"]):hover { color: var(--yt15-text) !important; background: var(--yt15-hover) !important; }
+    &[aria-pressed="true"] { color: var(--yt15-blue) !important; }
+    &:focus-visible { outline: 2px solid var(--yt15-blue) !important; outline-offset: -1px !important; }
+    &::before {
+      content: var(--action-glyph) !important;
+      position: static !important;
+      box-sizing: border-box !important;
+      display: block !important;
+      flex: 0 0 18px !important;
+      width: 18px !important;
+      height: 18px !important;
+      margin: 0 !important;
+      border-radius: 0 !important;
+      pointer-events: none !important;
+      background: var(--action-paint, currentColor) !important;
+      clip-path: var(--action-shape) !important;
+      transform: var(--action-flip, none) !important;
+    }
+    & :is(.yt-spec-button-shape-next__icon,.yt-spec-button-shape-next-wiz__icon,
+          .ytSpecButtonShapeNextIcon,yt-icon,yt-icon-shape,yt-animated-icon,
+          yt-animated-icon-view-model,yt-lottie-player,yt-smartimation),
+    & > svg {
+      display: var(--action-original, inline-flex) !important;
+      margin: 0 !important;
+      align-items: center !important;
+    }
+    &:is([class*="--icon-button"],[class*="IconButton"]):not(:has(
+          .yt-spec-button-shape-next__button-text-content,.yt-spec-button-shape-next-wiz__button-text-content,
+          .ytSpecButtonShapeNextButtonTextContent,.yt-core-attributed-string))::after {
+      content: var(--action-caption) !important;
+      position: static !important;
+      pointer-events: none !important;
+      background: transparent !important;
+      border: 0 !important;
+      font: inherit !important;
+    }
+    & :is(.yt-spec-button-shape-next__button-text-content, .yt-spec-button-shape-next-wiz__button-text-content,
+          .ytSpecButtonShapeNextButtonTextContent, yt-animated-rolling-number, animated-rolling-number,
+          .ytAnimatedRollingNumberHost,.yt-animated-rolling-number-wiz,.yt-core-attributed-string) {
+      margin: 0 !important;
+      padding: 0 !important;
+      align-self: center !important;
+      vertical-align: middle !important;
+      font: inherit !important;
+      color: inherit !important;
+      /* The digit reels keep their internal transforms and clipping. */
+    }
+  }
+}
+html[data-yt15="on"][data-yt15-mode="dark"] :is(ytd-watch-flexy,ytd-watch-fixie):not([fullscreen]) ytd-watch-metadata #actions:not([hidden]) {
+  --action-ink: #bac2cb;
+}
+@media (max-width: 700px) {
+  html[data-yt15="on"] ytd-watch-metadata #actions:not([hidden]) #actions-inner button::after {
+    --action-caption: none;
+  }
+}
+
+/* Use a neutral track until there are two real counts. Only the painted
+   segment has a percentage width. Give the source link a larger hit area. */
+html[data-yt15="on"] ytd-watch-metadata #tube2015-rating {
+  display: block !important;
+  position: absolute !important;
+  inset: auto 0 -6px auto !important;
+  width: 100% !important;
+  height: 10px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  z-index: 2 !important;
+  background: linear-gradient(var(--yt15-muted),var(--yt15-muted)) left center / 100% 3px no-repeat !important;
+  & > i {
+    display: block !important;
+    height: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: linear-gradient(var(--yt15-blue),var(--yt15-blue)) left center / 100% 3px no-repeat !important;
+  }
+  &:focus-visible { outline: 1px dotted var(--yt15-blue) !important; }
+}
+html[data-yt15="on"] ytd-watch-metadata #actions:has(> #tube2015-rating) {
+  position: relative !important;
+  & > #tube2015-rating { top: -6px !important; bottom: auto !important; width: min(165px,44%) !important; }
+}
+@media (max-width:759px) {
+  html[data-yt15="on"] ytd-watch-metadata #title [data-yt15-watch="views"]:has(#tube2015-rating) {
+    position: relative !important;
+    inset: auto !important;
+    height: auto !important;
+  }
+}
+
+/* Keep the native button and aria-pressed state. Hide only its visual label
+   while the complete numerical label is mounted, including YouTube's reels. */
+html[data-yt15="on"] ytd-watch-metadata #actions #actions-inner button:has(> .tube2015-votes) {
+  width: max-content !important;
+  max-width: none !important;
+  overflow: visible !important;
+  & > :not(.tube2015-votes) { display: none !important; }
+  & > .tube2015-votes {
+    display: inline-block !important;
+    font: 400 12px/18px var(--yt15-font) !important;
+    white-space: nowrap !important;
+    color: inherit !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    font-variant-numeric: tabular-nums;
+  }
+}
+html[data-yt15="on"] ytd-watch-metadata #actions :is(like-button-view-model,dislike-button-view-model,
+    yt-like-button-view-model,yt-dislike-button-view-model,#segmented-like-button,#segmented-dislike-button,
+    segmented-like-dislike-button-view-model,yt-segmented-like-dislike-button-view-model) {
+  max-width: none !important;
+  border: 0 !important;
+  background: none !important;
+  &::before, &::after { content: none !important; }
+}
+html[data-yt15="on"][data-yt15-mode] ytd-watch-metadata #top-row #actions #actions-inner button:not([hidden]) {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  &:enabled:hover { background: var(--yt15-hover) !important; }
+  &[aria-pressed="true"] { color: var(--yt15-blue) !important; }
+}

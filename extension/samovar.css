@@ -258,3 +258,123 @@ html[data-yt15="on"] ytd-app:has(ytd-browse[page-subtype="home"]:not([hidden])) 
   box-shadow: none !important;
   pointer-events: none !important;
 }
+
+/* Small masthead placement. No position:fixed overlays or global offsets.
+   Reserve search, profile and settings space before scaling the ad. */
+html[data-yt15="on"] ytd-masthead #container:has(#tube2015-samovar[data-compact], #tube2015-samovar-shortcut) {
+  & > #center, & > #center :is(yt-searchbox, ytd-searchbox, form) {
+    min-width: 0 !important;
+    flex-shrink: 1 !important;
+  }
+  & > #end { flex: none !important; }
+}
+html[data-yt15="on"] #tube2015-samovar[data-compact],
+html[data-yt15="on"] #tube2015-samovar-shortcut {
+  flex: none !important;
+  order: -5;
+  margin: 0 clamp(6px, .8vw, 14px);
+  inline-size: clamp(292px, 24vw, 388px);
+  height: 40px;
+  align-self: center;
+  border-radius: 3px;
+  background: radial-gradient(ellipse 36% 170% at 10% 65%,#227abb,transparent 90%),
+    linear-gradient(106deg,#104774,#092341 62%,#0a3b59);
+  box-shadow: inset 0 0 0 1px #0d446440,0 1px 1px #0001;
+  box-sizing: border-box;
+  overflow: hidden;
+  color: white !important;
+  font: 700 13px/1.1 var(--yt15-font);
+  text-decoration: none !important;
+  cursor: pointer;
+}
+html[data-yt15="on"] #tube2015-samovar[data-compact] {
+  & .tube2015-panel {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    padding: 0 8px 0 0;
+    text-align: left;
+    width: 100%;
+    min-height: 0;
+    height: 100%;
+    gap: 0;
+  }
+  & .tube2015-panel::before, & .tube2015-panel::after, & .tube2015-flight,
+  & .tube2015-limit, & .tube2015-offer, & .tube2015-whitelist, & .tube2015-channel,
+  & .tube2015-cta { display: none; }
+  & .tube2015-art .tube2015-still { position: static; width: 100%; height: auto; visibility: visible; }
+  & .tube2015-art { flex: none; width: 86px; margin: 0 -5px -3px -3px; align-self: end; order: 0; }
+  & .tube2015-copy { flex: 1; padding: 0; white-space: nowrap; }
+  & .tube2015-headline { font: 700 14px/16px var(--yt15-font); letter-spacing: -.2px; }
+  & .tube2015-brand { display: block; font-size: 0; line-height: 16px; }
+  & .tube2015-brand::before { content: "SamovarVPN"; font-size: 14px; color: #fff; }
+  & .tube2015-benefit { display: flex; justify-content: start; gap: 4px; margin: 0; flex-wrap: nowrap; }
+  & .tube2015-triple, & .tube2015-ips {
+    color: #ace6ff;
+    font: 500 11px/14px var(--yt15-font);
+    letter-spacing: normal;
+    padding: 0;
+    border: 0;
+  }
+  & .tube2015-ips { font-size: 0; line-height: 14px; }
+  & .tube2015-ips::before { content: "· 3 IP"; font-size: 11px; }
+  & .tube2015-action { flex: none; padding: 0; }
+  & .tube2015-telegram {
+    position: static;
+    min-height: 26px;
+    border-radius: 2px;
+    padding: 0 7px;
+    gap: 5px;
+    box-shadow: none;
+    font-size: 12px;
+    outline-offset: -2px;
+  }
+  & .tube2015-telegram::after { content: "В Telegram"; }
+  & .tube2015-telegram::before { content: ""; position: absolute; inset: 0; z-index: 1; }
+  & .tube2015-telegram svg { width: 14px; height: 14px; }
+  &:hover .tube2015-telegram { background: white; }
+}
+html[data-yt15="on"] #tube2015-samovar-shortcut {
+  display: inline-flex;
+  inline-size: auto;
+  height: 30px;
+  align-items: center;
+  padding-inline: 10px;
+  gap: 7px;
+  white-space: nowrap;
+  & svg { fill: #a6e8ff; width: 16px; height: 16px; }
+  & .tube2015-cta { font-size: 0; }
+  & .tube2015-cta::after { content:"SamovarVPN"; font-size: 13px; }
+}
+@media (max-width: 1260px) {
+  html[data-yt15="on"] #tube2015-samovar[data-compact] {
+    inline-size: 212px;
+    & .tube2015-art { margin-inline: -10px -6px; }
+    & .tube2015-telegram::after { display:none; }
+    & .tube2015-telegram { padding: 0 5px; }
+  }
+}
+@media (max-width: 1010px) {
+  html[data-yt15="on"] #tube2015-samovar[data-compact] {
+    inline-size: 136px;
+    height: 32px;
+    & .tube2015-panel { padding: 0 6px; }
+    & .tube2015-art, & .tube2015-benefit { display:none; }
+  }
+}
+@media (max-width: 810px) {
+  html[data-yt15="on"] #tube2015-samovar[data-compact], html[data-yt15="on"] #tube2015-samovar-shortcut {
+    inline-size: 44px;
+    height: 28px;
+    padding: 0;
+    justify-content: center;
+    & .tube2015-panel { justify-content: center; padding: 0; }
+    & .tube2015-copy, & svg, & .tube2015-cta { display: none; }
+    & .tube2015-telegram { background: none; color: white !important; padding: 0; }
+    &:hover .tube2015-telegram { background: none; }
+    & .tube2015-telegram::after { display: inline; content: "VPN"; }
+  }
+  html[data-yt15="on"] #tube2015-samovar-shortcut::after { content:"VPN"; }
+}
+html[data-yt15="on"]:is(:has(:fullscreen),:has(:is(ytd-watch-flexy,ytd-watch-fixie)[fullscreen]:not([hidden])))
+  :is(#tube2015-samovar,#tube2015-samovar-shortcut) { display: none !important; }
