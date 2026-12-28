@@ -1,0 +1,232 @@
+/* Desktop guide, December 2015. Keep YouTube's drawer width, animation,
+   scroll position and expand/collapse controls. Only the section owns a gutter. */
+html[data-yt15="on"] #guide-content.ytd-app {
+  box-shadow: none !important;
+  border-inline-end: 1px solid var(--yt15-line) !important;
+  box-sizing: border-box !important;
+}
+html[data-yt15="on"] :is(ytd-guide-renderer, ytd-mini-guide-renderer) {
+  --yt15-guide-ink: #333;
+  --yt15-guide-icon: #858585;
+  --yt15-guide-hover: #444;
+}
+html[data-yt15="on"][data-yt15-mode="dark"] :is(ytd-guide-renderer, ytd-mini-guide-renderer) {
+  --yt15-guide-ink: var(--yt15-text);
+  --yt15-guide-icon: var(--yt15-muted);
+  --yt15-guide-hover: var(--yt15-line);
+}
+html[data-yt15="on"] ytd-guide-renderer #sections {
+  padding: 0 !important;
+  gap: 0 !important;
+}
+html[data-yt15="on"] ytd-guide-renderer ytd-guide-section-renderer {
+  padding: 9px 0 !important;
+  margin: 0 18px !important;
+  width: auto !important;
+  border: 0 !important;
+  border-block-end: 1px solid var(--yt15-line) !important;
+}
+html[data-yt15="on"] ytd-guide-renderer :is(
+  ytd-guide-collapsible-section-entry-renderer, ytd-guide-collapsible-entry-renderer,
+  ytd-guide-entry-renderer, #items, #section-items, #section-items-wrapper,
+  #header, #header-entry, #endpoint, #expandable-items
+) {
+  padding: 0 !important;
+  margin: 0 !important;
+  gap: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  text-shadow: none !important;
+}
+html[data-yt15="on"] ytd-guide-renderer :is(
+  #header, #header-entry, #endpoint, tp-yt-paper-item, #interaction-layers,
+  yt-interaction, .yt-spec-touch-feedback-shape, .yt-spec-touch-feedback-shape__fill
+) {
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  background: transparent !important;
+}
+html[data-yt15="on"] ytd-guide-renderer :is(#header, #header-entry) {
+  min-height: 0 !important;
+  height: auto !important;
+}
+
+/* Use the same row box for channel links, destinations and Show more.
+   Never set display or overflow on the expandable wrappers. */
+html[data-yt15="on"] ytd-guide-renderer ytd-guide-entry-renderer {
+  --yt15-glyph: var(--yt15-guide-icon);
+  --yt15-row-ink: var(--yt15-guide-ink);
+  --yt15-row-weight: 400;
+  --yt15-row-bg: transparent;
+}
+html[data-yt15="on"] ytd-guide-renderer ytd-guide-entry-renderer :is(#endpoint, tp-yt-paper-item) {
+  box-sizing: border-box !important;
+  width: 100% !important;
+  min-height: 28px !important;
+  height: auto !important;
+  gap: 0 !important;
+  color: var(--yt15-row-ink) !important;
+  background: var(--yt15-row-bg) !important;
+  text-decoration: none !important;
+}
+html[data-yt15="on"] ytd-guide-renderer ytd-guide-entry-renderer tp-yt-paper-item {
+  padding: 0 9px !important;
+}
+html[data-yt15="on"] ytd-guide-renderer ytd-guide-entry-renderer #endpoint :is(.title, #title, #label) {
+  font: var(--yt15-row-weight) 13px/18px var(--yt15-font) !important;
+  text-transform: none !important;
+  letter-spacing: normal !important;
+  color: inherit !important;
+  min-width: 0 !important;
+  text-overflow: ellipsis !important;
+}
+html[data-yt15="on"] ytd-guide-renderer ytd-guide-entry-renderer :is(yt-icon, yt-img-shadow) {
+  flex: none !important;
+  margin-inline: 0 10px !important;
+}
+html[data-yt15="on"] ytd-guide-renderer ytd-guide-entry-renderer :is(yt-img-shadow, yt-img-shadow img) {
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+html[data-yt15="on"] ytd-guide-renderer ytd-guide-entry-renderer :is(#newness-dot, #newness-count, #newness-indicator) {
+  flex: none !important;
+  margin-inline-start: auto !important;
+}
+
+/* Text headings and linked section titles share the old red small caps.
+   Do not transform the channel names or playlist labels below a heading. */
+html[data-yt15="on"] ytd-guide-renderer :is(#guide-section-title, h3) {
+  padding: 0 5px !important;
+  margin: 0 !important;
+  min-height: 0 !important;
+  height: auto !important;
+}
+html[data-yt15="on"] ytd-guide-renderer :is(
+  #header-entry, ytd-guide-collapsible-section-entry-renderer > #header,
+  #guide-section-title, h3, #header > ytd-guide-entry-renderer
+) {
+  --yt15-row-ink: var(--yt15-accent, var(--yt15-red));
+  --yt15-glyph: var(--yt15-row-ink);
+}
+html[data-yt15="on"] ytd-guide-renderer :is(
+  #header-entry, ytd-guide-collapsible-section-entry-renderer > #header, #header > ytd-guide-entry-renderer, #guide-section-title, h3
+) :is(.title, #title, #label, yt-formatted-string),
+html[data-yt15="on"] ytd-guide-renderer :is(#guide-section-title, h3) {
+  font: 500 11px/20px var(--yt15-font) !important;
+  text-transform: uppercase !important;
+  letter-spacing: normal !important;
+  color: var(--yt15-row-ink) !important;
+}
+html[data-yt15="on"] ytd-guide-renderer :is(#header-entry, #header) tp-yt-paper-item {
+  padding-inline: 5px !important;
+}
+html[data-yt15="on"] ytd-guide-renderer :is(#header-entry, #header) yt-icon {
+  width: 14px !important;
+  height: 14px !important;
+  margin-inline: 5px !important;
+}
+
+/* State belongs to the link, not to a group whose children happen to be
+   hovered. Keep keyboard focus visible on both types of navigation. */
+html[data-yt15="on"] ytd-guide-renderer ytd-guide-entry-renderer:is(:hover, :focus-within) {
+  --yt15-row-bg: var(--yt15-guide-hover);
+  --yt15-hands: var(--yt15-row-bg);
+  --yt15-row-ink: #fff !important;
+  --yt15-glyph: #fff !important;
+}
+html[data-yt15="on"] ytd-guide-renderer ytd-guide-entry-renderer:is(
+  [active], [selected], [is-active], :has(#endpoint[aria-current="page"])
+) {
+  --yt15-row-bg: var(--yt15-red);
+  --yt15-hands: var(--yt15-row-bg);
+  --yt15-row-ink: #fff !important;
+  --yt15-row-weight: 500;
+  --yt15-glyph: #fff !important;
+}
+html[data-yt15="on"] :is(ytd-guide-renderer, ytd-mini-guide-renderer) #endpoint:focus-visible {
+  outline: 2px solid currentColor !important;
+  outline-offset: -2px !important;
+}
+
+/* Replace only the leading interface glyphs on known routes. The original
+   SVG continues to size the slot. Header arrows and badges are separate. */
+html[data-yt15="on"] ytd-guide-renderer ytd-guide-entry-renderer:not(#header-entry)
+  #endpoint:is([href="/"], [href="/feed/history"], [href^="/playlist?list=WL"], [href="/feed/subscriptions"])
+  tp-yt-paper-item > yt-icon.guide-icon:first-of-type:has(svg) {
+  position: relative !important;
+}
+html[data-yt15="on"] ytd-guide-renderer ytd-guide-entry-renderer:not(#header-entry)
+  #endpoint:is([href="/"], [href="/feed/history"], [href^="/playlist?list=WL"], [href="/feed/subscriptions"])
+  tp-yt-paper-item > yt-icon.guide-icon:first-of-type svg {
+  visibility: hidden !important;
+}
+html[data-yt15="on"] ytd-guide-renderer ytd-guide-entry-renderer:not(#header-entry)
+  #endpoint:is([href="/"], [href="/feed/history"], [href^="/playlist?list=WL"], [href="/feed/subscriptions"])
+  tp-yt-paper-item > yt-icon.guide-icon:first-of-type:has(svg)::before {
+  content: "";
+  position: absolute;
+  inset: 2px;
+  background: currentColor;
+  clip-path: var(--yt15-shape, none);
+  border-radius: var(--yt15-symbol-radius, 0);
+  pointer-events: none;
+}
+html[data-yt15="on"] ytd-guide-renderer #endpoint[href="/"] {
+  --yt15-shape: polygon(0 46%, 50% 4%, 100% 46%, 86% 46%, 86% 96%, 62% 96%,
+    62% 62%, 38% 62%, 38% 96%, 14% 96%, 14% 46%);
+}
+html[data-yt15="on"] ytd-guide-renderer #endpoint[href="/feed/history"] {
+  --yt15-shape: polygon(14% 0, 86% 0, 86% 12%, 78% 12%, 78% 32%, 58% 50%,
+    78% 68%, 78% 88%, 86% 88%, 86% 100%, 14% 100%, 14% 88%, 22% 88%,
+    22% 68%, 42% 50%, 22% 32%, 22% 12%, 14% 12%);
+}
+html[data-yt15="on"] ytd-guide-renderer #endpoint[href="/feed/subscriptions"] {
+  --yt15-shape: polygon(evenodd, 0 30%, 100% 30%, 100% 94%, 0 94%, 0 30%,
+    38% 44%, 68% 62%, 38% 80%, 38% 44%, 0 30%, 8% 21%, 8% 11%, 92% 11%, 92% 21%, 8% 21%);
+}
+html[data-yt15="on"] ytd-guide-renderer #endpoint[href^="/playlist?list=WL"] {
+  --yt15-symbol-radius: 50%;
+}
+html[data-yt15="on"] ytd-guide-renderer #endpoint[href^="/playlist?list=WL"]
+  tp-yt-paper-item > yt-icon.guide-icon:first-of-type:has(svg)::after {
+  content: "";
+  position: absolute;
+  inset: 5px auto auto 8px;
+  width: 3px;
+  height: 4px;
+  border-left: 1.5px solid var(--yt15-hands, var(--yt15-panel));
+  border-bottom: 1.5px solid var(--yt15-hands, var(--yt15-panel));
+  pointer-events: none;
+}
+
+/* Short-form video had no dedicated tab in 2015. Borrow the red category
+   tile and draw a film frame with perforations and a white play symbol. */
+html[data-yt15="on"] :is(ytd-guide-renderer, ytd-mini-guide-renderer)
+  #endpoint:is([href="/shorts"], [href^="/shorts/"]) yt-icon {
+  position: relative !important;
+  background: #e52d27 !important;
+  border-radius: 0 !important;
+  color: #fff !important;
+}
+html[data-yt15="on"] :is(ytd-guide-renderer, ytd-mini-guide-renderer)
+  #endpoint:is([href="/shorts"], [href^="/shorts/"]) yt-icon svg {
+  visibility: hidden !important;
+}
+html[data-yt15="on"] :is(ytd-guide-renderer, ytd-mini-guide-renderer)
+  #endpoint:is([href="/shorts"], [href^="/shorts/"]) yt-icon::before {
+  content: "";
+  position: absolute;
+  inset: 17% 11%;
+  border-block: 2px dotted #fff;
+  pointer-events: none;
+}
+html[data-yt15="on"] :is(ytd-guide-renderer, ytd-mini-guide-renderer)
+  #endpoint:is([href="/shorts"], [href^="/shorts/"]) yt-icon::after {
+  content: "";
+  position: absolute;
+  inset: 32% 30% 32% 40%;
+  background: #fff;
+  clip-path: polygon(0 0, 100% 50%, 0 100%);
+  pointer-events: none;
+}

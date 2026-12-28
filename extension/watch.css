@@ -1,0 +1,229 @@
+/* Watch-page surfaces only. Leave the native columns, player, chat and controls alone. */
+html[data-yt15="on"] :is(ytd-watch-flexy, ytd-watch-fixie):not([fullscreen]) :is(ytd-watch-metadata, ytd-comments#comments, #related) {
+  box-sizing: border-box !important;
+  background-color: #fff !important;
+  color: #222 !important;
+  border-radius: 0 !important;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 14%) !important;
+}
+
+html[data-yt15="on"] :is(ytd-watch-flexy, ytd-watch-fixie):not([fullscreen]) :is(ytd-watch-metadata, ytd-comments#comments) {
+  margin-top: 10px !important;
+  padding: 12px clamp(8px, 1vw, 16px) !important;
+}
+
+html[data-yt15="on"] :is(ytd-watch-flexy, ytd-watch-fixie):not([fullscreen]) ytd-watch-metadata h1,
+html[data-yt15="on"] :is(ytd-watch-flexy, ytd-watch-fixie):not([fullscreen]) ytd-watch-metadata h1 :is(
+  yt-formatted-string, yt-attributed-string, .ytAttributedStringHost,
+  .yt-core-attributed-string, .yt-attributed-string-wiz
+) {
+  color: #222 !important;
+  font: 400 24px/1.25 var(--yt15-font) !important;
+  letter-spacing: normal !important;
+}
+
+html[data-yt15="on"] :is(ytd-watch-flexy, ytd-watch-fixie):not([fullscreen]) ytd-watch-metadata #owner #channel-name a {
+  color: #222 !important;
+  font: 500 13px/18px var(--yt15-font) !important;
+}
+
+html[data-yt15="on"] :is(ytd-watch-flexy, ytd-watch-fixie):not([fullscreen]) ytd-watch-metadata #owner #channel-name a:hover {
+  color: var(--yt15-blue) !important;
+  text-decoration: underline !important;
+}
+
+html[data-yt15="on"] :is(ytd-watch-flexy, ytd-watch-fixie):not([fullscreen]) ytd-watch-metadata #owner-sub-count {
+  color: #666 !important;
+  font: 400 11px/15px var(--yt15-font) !important;
+}
+
+html[data-yt15="on"] :is(ytd-watch-flexy, ytd-watch-fixie):not([fullscreen]) :is(ytd-watch-metadata #owner, ytd-comments #author-thumbnail) :is(
+  yt-img-shadow, .yt-avatar-shape__image, .ytAvatarShapeImage, .ytSpecAvatarShapeHost,
+  .ytSpecAvatarShapeImage, .yt-spec-avatar-shape, .yt-spec-avatar-shape__image,
+  .yt-spec-avatar-shape-wiz, .yt-spec-avatar-shape-wiz__image
+) {
+  border-radius: 0 !important;
+}
+
+/* Keep native hit targets and feedback. Only the unpressed subscribe action is red. */
+html[data-yt15="on"] :is(ytd-watch-flexy, ytd-watch-fixie):not([fullscreen]) ytd-watch-metadata :is(
+  #subscribe-button, subscribe-button-view-model, ytd-subscribe-button-renderer, #actions
+) button:is(.yt-spec-button-shape-next, .yt-spec-button-shape-next-wiz, .ytSpecButtonShapeNextHost) {
+  border-radius: 2px !important;
+  font-family: var(--yt15-font) !important;
+  font-size: 12px !important;
+  font-weight: 400 !important;
+  letter-spacing: normal !important;
+}
+
+html[data-yt15="on"] :is(ytd-watch-flexy, ytd-watch-fixie):not([fullscreen]) ytd-watch-metadata :is(
+  #subscribe-button, subscribe-button-view-model, ytd-subscribe-button-renderer, #actions
+) button:is(
+  .yt-spec-button-shape-next--tonal, .yt-spec-button-shape-next-wiz--tonal, .ytSpecButtonShapeNextTonal
+):not([aria-pressed="true"], [aria-disabled="true"]):enabled {
+  background-color: #f8f8f8 !important;
+  color: #444 !important;
+  box-shadow: inset 0 0 0 1px #d3d3d3, 0 1px 0 rgb(0 0 0 / 5%) !important;
+}
+
+html[data-yt15="on"] :is(ytd-watch-flexy, ytd-watch-fixie):not([fullscreen]) ytd-watch-metadata #actions button[aria-pressed="true"] {
+  color: var(--yt15-blue) !important;
+  background-color: #eaf4fc !important;
+  box-shadow: inset 0 -2px var(--yt15-blue) !important;
+}
+
+html[data-yt15="on"] :is(ytd-watch-flexy, ytd-watch-fixie):not([fullscreen]) ytd-watch-metadata :is(
+  #subscribe-button, subscribe-button-view-model, ytd-subscribe-button-renderer
+) button:is(
+  .yt-spec-button-shape-next--filled, .yt-spec-button-shape-next-wiz--filled, .ytSpecButtonShapeNextFilled
+):enabled:not([aria-pressed="true"], [aria-disabled="true"], [subscribed] *, [aria-haspopup]) {
+  color: #fff !important;
+  font-weight: 500 !important;
+  background-color: var(--yt15-red) !important;
+  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 8%) !important;
+}
+
+/* Preserve the site's expanding description and transcript, including inline links. */
+html[data-yt15="on"] :is(ytd-watch-flexy, ytd-watch-fixie):not([fullscreen]) ytd-watch-metadata #description {
+  background-color: #fff !important;
+  border-radius: 0 !important;
+  border-top: 1px solid var(--yt15-line) !important;
+}
+
+html[data-yt15="on"] :is(ytd-watch-flexy, ytd-watch-fixie):not([fullscreen]) ytd-watch-metadata #description:hover {
+  background-color: #fafafa !important;
+}
+
+html[data-yt15="on"] :is(ytd-watch-flexy, ytd-watch-fixie):not([fullscreen]) ytd-watch-metadata #description :is(
+  #description-inner, #description-inline-expander, #info, #description-inline-expander > .yt-core-attributed-string,
+  #description-inline-expander > .ytAttributedStringHost, #description-inline-expander > .yt-attributed-string-wiz
+),
+html[data-yt15="on"] :is(ytd-watch-flexy, ytd-watch-fixie):not([fullscreen]) ytd-comments :is(
+  #content-text, #content-text > .ytAttributedStringHost, #content-text > .yt-attributed-string-wiz
+) {
+  font: 400 13px/18px var(--yt15-font) !important;
+  color: #222 !important;
+}
+
+html[data-yt15="on"] :is(ytd-watch-flexy, ytd-watch-fixie):not([fullscreen]) :is(ytd-watch-metadata #description-inline-expander a, ytd-comments #content-text a, ytd-comments #author-text:not([is-owner])) {
+  color: var(--yt15-blue) !important;
+}
+
+html[data-yt15="on"] :is(ytd-watch-flexy, ytd-watch-fixie):not([fullscreen]) ytd-comments #author-text {
+  font: 500 13px/18px var(--yt15-font) !important;
+}
+
+html[data-yt15="on"] :is(ytd-watch-flexy, ytd-watch-fixie):not([fullscreen]) ytd-comments #published-time-text a {
+  color: #666 !important;
+  font: 400 11px/16px var(--yt15-font) !important;
+}
+
+html[data-yt15="on"] :is(ytd-watch-flexy, ytd-watch-fixie):not([fullscreen]) ytd-comments ytd-comments-header-renderer #count :is(
+  yt-formatted-string, yt-attributed-string, .ytAttributedStringHost, .yt-attributed-string-wiz
+) {
+  color: #333 !important;
+  font: 500 13px/20px var(--yt15-font) !important;
+  text-transform: uppercase !important;
+}
+
+/* Related videos. Handle compact renderers and both spellings of lockup classes. */
+html[data-yt15="on"] :is(ytd-watch-flexy, ytd-watch-fixie):not([fullscreen]) #related {
+  padding: 10px !important;
+}
+
+html[data-yt15="on"] :is(ytd-watch-flexy, ytd-watch-fixie):not([fullscreen]) #related :is(ytd-compact-video-renderer, yt-lockup-view-model):first-child {
+  padding-bottom: 10px !important;
+  border-bottom: 1px solid var(--yt15-line) !important;
+  margin-bottom: 10px !important;
+}
+
+html[data-yt15="on"] :is(ytd-watch-flexy, ytd-watch-fixie):not([fullscreen]) #related :is(ytd-compact-video-renderer, yt-lockup-view-model) :is(
+  ytd-thumbnail, #thumbnail, yt-image, yt-thumbnail-view-model, .yt-thumbnail-view-model,
+  .ytThumbnailViewModelHost, .ytThumbnailViewModelImage, .yt-thumbnail-view-model__image,
+  .yt-thumbnail-view-model-wiz, .yt-thumbnail-view-model-wiz__image, img
+) {
+  border-radius: 0 !important;
+}
+
+html[data-yt15="on"] :is(ytd-watch-flexy, ytd-watch-fixie):not([fullscreen]) #related :is(
+  #video-title, .yt-lockup-metadata-view-model__title, .ytLockupMetadataViewModelTitle,
+  .ytLockupMetadataViewModelTitle a, .yt-lockup-metadata-view-model__title a,
+  .yt-lockup-metadata-view-model-wiz__title, yt-lockup-view-model h3 > a,
+  yt-lockup-view-model h3 > a :is(.yt-core-attributed-string, .ytAttributedStringHost, .yt-attributed-string-wiz),
+  :is(.yt-lockup-metadata-view-model-wiz__title, .ytLockupMetadataViewModelTitle) .ytAttributedStringHost
+) {
+  font: 700 13px/16px var(--yt15-font) !important;
+  color: var(--yt15-text) !important;
+  letter-spacing: normal !important;
+}
+
+html[data-yt15="on"] :is(ytd-watch-flexy, ytd-watch-fixie):not([fullscreen]) #related :is(
+  #video-title, .yt-lockup-metadata-view-model__title, .ytLockupMetadataViewModelTitle,
+  .yt-lockup-metadata-view-model-wiz__title, yt-lockup-view-model h3 > a
+):is(:hover, :focus-visible) {
+  text-decoration: underline !important;
+}
+
+html[data-yt15="on"] :is(ytd-watch-flexy, ytd-watch-fixie):not([fullscreen]) #related :is(
+  #metadata-line, #channel-name a, .yt-content-metadata-view-model__metadata-text,
+  .ytContentMetadataViewModelMetadataText, .ytContentMetadataViewModelMetadataRow,
+  .yt-content-metadata-view-model-wiz__metadata-row, .yt-content-metadata-view-model-wiz__metadata-text,
+  yt-content-metadata-view-model :is(.yt-core-attributed-string, .ytAttributedStringHost, .yt-attributed-string-wiz)
+) {
+  font: 400 11px/15px var(--yt15-font) !important;
+  color: #666 !important;
+}
+
+html[data-yt15="on"] :is(ytd-watch-flexy, ytd-watch-fixie):not([fullscreen]) #related :is(
+  yt-chip-cloud-chip-renderer, yt-chip-cloud-chip-renderer #chip-container,
+  yt-chip-cloud-chip-renderer #text, .ytChipShapeButtonReset, .yt-chip-shape-wiz__button-reset
+) {
+  border-radius: 0 !important;
+  color: #444 !important;
+  background-color: transparent !important;
+  font: 400 13px/18px var(--yt15-font) !important;
+}
+
+html[data-yt15="on"] :is(ytd-watch-flexy, ytd-watch-fixie):not([fullscreen]) #related :is(
+  yt-chip-cloud-chip-renderer:is(:hover, [selected], [aria-selected="true"]),
+  :is(.ytChipShapeButtonReset, .yt-chip-shape-wiz__button-reset):is(:hover, [aria-selected="true"], [aria-pressed="true"]),
+  .ytChipShapeSelected, .yt-chip-shape-wiz--selected
+) {
+  box-shadow: inset 0 -3px var(--yt15-red) !important;
+}
+
+/* Keep as much space as possible for native actions on narrow windows. */
+@media (max-width: 680px) {
+  html[data-yt15="on"] :is(ytd-watch-flexy, ytd-watch-fixie):not([fullscreen]) :is(ytd-watch-metadata, ytd-comments#comments, #related) {
+    padding-inline: 4px !important;
+  }
+}
+
+/* Counters beside the title and the actions below it in newer player layouts. */
+html[data-yt15="on"] :is(ytd-watch-flexy, ytd-watch-fixie):not([fullscreen]) ytd-watch-metadata :is(
+  #title #info, #title #info *, #title #view-count, #view-count, #view-count *,
+  #title .ytContentMetadataViewModelMetadataRow, #title .ytContentMetadataViewModelMetadataRow *,
+  #title .yt-content-metadata-view-model__metadata-row, #title .yt-content-metadata-view-model__metadata-row *,
+  #title .yt-content-metadata-view-model-wiz__metadata-row, #title .yt-content-metadata-view-model-wiz__metadata-row *
+) {
+  color: #666 !important;
+  font: 400 13px/18px var(--yt15-font) !important;
+}
+html[data-yt15="on"] ytd-watch-metadata #actions :is(like-button-view-model,dislike-button-view-model,
+    #segmented-like-button, #segmented-dislike-button) button:not([aria-pressed="true"]) :is(svg,svg path:not([fill="none"])) {
+  fill: #444 !important;
+  color: #444 !important;
+}
+html[data-yt15="on"] ytd-watch-metadata #actions button[aria-pressed="true"] :is(svg,svg path:not([fill="none"])) {
+  fill: var(--yt15-blue) !important;
+  color: var(--yt15-blue) !important;
+}
+html[data-yt15="on"] ytd-comments :is(#placeholder-area, #placeholder-area #placeholder, #simplebox-placeholder,
+    #sort-menu #label, #reply-button-end button, #reply-button button, #vote-count-middle) {
+  color: #555 !important;
+  font-family: var(--yt15-font) !important;
+}
+html[data-yt15="on"] ytd-comments :is(#contenteditable-root, #contenteditable-root[contenteditable="true"]) {
+  color: #222 !important;
+  caret-color: #222 !important;
+}

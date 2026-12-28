@@ -1,0 +1,133 @@
+/* Size only the watch-next list. The player, chat and playlist share the
+   surrounding columns, so don't redefine sidebar dimensions on a watch page. */
+html[data-yt15="on"] :is(ytd-watch-flexy, ytd-watch-fixie):not([fullscreen]) :is(
+  #related, #secondary ytd-watch-next-secondary-results-renderer:not(#related *)
+) {
+  --yt15-cover-width: 120px;
+  --yt15-cover-height: 68px;
+  box-sizing: border-box !important;
+  min-width: 0 !important;
+  width: 100% !important;
+  padding: 10px !important;
+  background-color: var(--yt15-panel) !important;
+  color: var(--yt15-text) !important;
+}
+
+/* Leave the recommendations full-width when YouTube moves them below the video. */
+html[data-yt15="on"] :is(ytd-watch-flexy, ytd-watch-fixie):not([fullscreen]) #secondary :is(
+  #related, ytd-watch-next-secondary-results-renderer:not(#related *)
+) {
+  max-width: 400px !important;
+}
+
+html[data-yt15="on"] :is(ytd-watch-flexy, ytd-watch-fixie):not([fullscreen]) :is(
+  #related, #secondary ytd-watch-next-secondary-results-renderer
+) :is(
+  ytd-compact-video-renderer, yt-lockup-view-model, .ytLockupViewModelHost,
+  .yt-lockup-view-model, .yt-lockup-view-model-wiz
+):not(
+  [hidden], [aria-hidden="true"],
+  :is(#playlist, ytd-playlist-panel-renderer, ytd-compact-playlist-renderer,
+      ytd-reel-shelf-renderer, ytd-horizontal-list-renderer, ytd-rich-shelf-renderer,
+      ytd-ad-slot-renderer, ytd-promoted-sparkles-web-renderer) *,
+  :has(yt-collection-thumbnail-view-model, .ytCollectionThumbnailViewModelHost,
+       a[href^="/playlist"], a[href^="/shorts/"])
+) {
+  --ytd-watch-compact-thumbnail-width: var(--yt15-cover-width) !important;
+  /* Span a native two-column experiment without reparenting continuation items. */
+  grid-column: 1 / -1 !important;
+  box-sizing: border-box !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  margin-inline: 0 !important;
+  /* Some builds wrap the host div in another custom element. Count its gap once. */
+  &:not(yt-lockup-view-model *) {
+    margin-block-end: 9px !important;
+  }
+
+  /* Some generations put a flex container inside the custom element. Only
+     switch the direct parent of a cover to a row, never a metadata wrapper. */
+  &:has(> :is(.ytLockupViewModelContentImage, .yt-lockup-view-model__content-image,
+      .yt-lockup-view-model-wiz__content-image, yt-thumbnail-view-model, ytd-thumbnail)),
+  & :is(#dismissible, .ytLockupViewModelContent, .yt-lockup-view-model__content,
+      .yt-lockup-view-model-wiz__content, .ytLockupViewModelHorizontal, .ytLockupViewModelVertical,
+      .yt-lockup-view-model--vertical, .yt-lockup-view-model--horizontal,
+      .yt-lockup-view-model-wiz--horizontal, .yt-lockup-view-model-wiz--vertical):not([hidden]):has(> :is(
+      ytd-thumbnail, yt-thumbnail-view-model, .ytLockupViewModelContentImage,
+      .yt-lockup-view-model__content-image, .yt-lockup-view-model-wiz__content-image)) {
+    display: flex !important;
+    flex-flow: row nowrap !important;
+    align-items: flex-start !important;
+    gap: 8px !important;
+  }
+
+  /* The link can itself have a 293px minimum width. Compact the link and
+     its inner thumbnail while keeping the preview, time badge and progress bar. */
+  & :is(
+    .ytLockupViewModelContentImage, .yt-lockup-view-model__content-image,
+    .yt-lockup-view-model-wiz__content-image, ytd-thumbnail, yt-thumbnail-view-model,
+    .ytThumbnailViewModelHost, .yt-thumbnail-view-model, .yt-thumbnail-view-model-wiz
+  ) {
+    box-sizing: border-box !important;
+    flex: 0 0 var(--yt15-cover-width) !important;
+    width: var(--yt15-cover-width) !important;
+    min-width: var(--yt15-cover-width) !important;
+    max-width: var(--yt15-cover-width) !important;
+    height: var(--yt15-cover-height) !important;
+    min-height: 0 !important;
+    max-height: var(--yt15-cover-height) !important;
+    margin: 0 !important;
+    border-radius: 0 !important;
+  }
+
+  & :is(.ytThumbnailViewModelImage, .yt-thumbnail-view-model__image,
+      .yt-thumbnail-view-model-wiz__image, ytd-thumbnail #thumbnail, ytd-thumbnail yt-image) {
+    width: 100% !important;
+    height: 100% !important;
+    object-fit: cover !important;
+    border-radius: 0 !important;
+  }
+
+  & :is(.ytLockupViewModelMetadata, .yt-lockup-view-model__metadata,
+      .yt-lockup-view-model-wiz__metadata, yt-lockup-metadata-view-model,
+      .ytLockupMetadataViewModelHost, #details) {
+    flex: 1 1 0% !important;
+    min-width: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    align-items: flex-start !important;
+  }
+
+  & :is(.ytLockupMetadataViewModelTextContainer, .yt-lockup-metadata-view-model__text-container,
+      .yt-lockup-metadata-view-model-wiz__text-container, #meta, h3) {
+    min-width: 0 !important;
+    margin-block: 0 !important;
+    padding-block: 0 !important;
+    row-gap: 0 !important;
+  }
+
+  & :is(h3, h3 a, h3 a > span, #video-title, .ytLockupMetadataViewModelTitle,
+      .yt-lockup-metadata-view-model__title, .yt-lockup-metadata-view-model-wiz__title) {
+    color: var(--yt15-text) !important;
+    font: 700 13px/16px var(--yt15-font) !important;
+    letter-spacing: normal !important;
+  }
+
+  & :is(h3 a, #video-title):is(:hover, :focus-visible) {
+    color: var(--yt15-blue) !important;
+    text-decoration: underline !important;
+  }
+
+  & :is(#metadata-line, #channel-name a, yt-content-metadata-view-model,
+      yt-content-metadata-view-model a, .ytContentMetadataViewModelMetadataRow,
+      .yt-content-metadata-view-model__metadata-row, .yt-content-metadata-view-model-wiz__metadata-row,
+      .ytContentMetadataViewModelMetadataText, .yt-content-metadata-view-model__metadata-text,
+      .yt-content-metadata-view-model-wiz__metadata-text) {
+    margin-block: 0 !important;
+    padding-block: 0 !important;
+    row-gap: 0 !important;
+    color: var(--yt15-muted) !important;
+    font: 400 11px/15px var(--yt15-font) !important;
+  }
+}

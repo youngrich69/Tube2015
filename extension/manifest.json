@@ -1,0 +1,56 @@
+{
+  "manifest_version": 3,
+  "name": "Tube2015",
+  "version": "1.5.2",
+  "description": "YouTube в стиле 2015 года. Светлая и тёмная темы. На главной показывается баннер SamovarVPN.",
+  "icons": {
+    "48": "icons/icon-48.png",
+    "96": "icons/icon-96.png",
+    "128": "icons/icon-128.png",
+    "256": "icons/icon-256.png",
+    "512": "icons/icon-512.png"
+  },
+  "action": {
+    "default_title": "Tube2015 — оформление YouTube",
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icons/toolbar-16.png",
+      "32": "icons/toolbar-32.png",
+      "48": "icons/toolbar-48.png",
+      "64": "icons/toolbar-64.png"
+    }
+  },
+  "permissions": [
+    "storage"
+  ],
+  "content_scripts": [
+    {
+      "matches": [
+        "https://www.youtube.com/*",
+        "https://youtube.com/*"
+      ],
+      "exclude_matches": [
+        "https://www.youtube.com/embed/*",
+        "https://youtube.com/embed/*"
+      ],
+      "all_frames": false,
+      "run_at": "document_start",
+      "css": [
+        "theme.css",
+        "feed.css",
+        "watch.css",
+        "dark.css",
+        "guide.css",
+        "classic-watch.css",
+        "related.css",
+        "comments.css",
+        "samovar.css"
+      ],
+      "js": [
+        "fonts.js",
+        "samovar-art.js",
+        "content.js"
+      ]
+    }
+  ]
+}

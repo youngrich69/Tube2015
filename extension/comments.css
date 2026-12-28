@@ -1,0 +1,519 @@
+/* Keep YouTube in charge of collapsing, focus, lazy loading and thread depth.
+   The same palette and geometry are used for both appearances. */
+html[data-yt15="on"] ytd-comments {
+  --yt15-avatar: 48px;
+  --yt15-gutter: 10px;
+  --yt15-indent: 45px;
+  --yt15-rail: 12px;
+  --yt15-sort: linear-gradient(#fff, #f4f4f4);
+  background-color: var(--yt15-panel) !important;
+  color: var(--yt15-text) !important;
+  font-family: var(--yt15-font) !important;
+}
+
+html[data-yt15="on"][data-yt15-mode="dark"] ytd-comments {
+  --yt15-sort: var(--yt15-control);
+}
+
+/* Keep the live count and the translated sort trigger together. The menu
+   itself stays attached to the original dropdown, including keyboard focus. */
+html[data-yt15="on"] ytd-comments ytd-comments-header-renderer {
+  margin-block: 0 18px !important;
+  padding-block: 0 !important;
+}
+html[data-yt15="on"] ytd-comments ytd-comments-header-renderer #title {
+  align-items: center !important;
+  flex-wrap: wrap !important;
+  gap: 6px 14px !important;
+  margin-block: 0 12px !important;
+}
+html[data-yt15="on"] ytd-comments ytd-comments-header-renderer #count {
+  margin: 0 !important;
+  text-transform: uppercase !important;
+  font: 500 13px/20px var(--yt15-font) !important;
+  color: var(--yt15-text) !important;
+}
+html[data-yt15="on"] ytd-comments ytd-comments-header-renderer #count :is(
+  yt-formatted-string, yt-attributed-string, .ytAttributedStringHost, .yt-attributed-string-wiz
+) {
+  color: var(--yt15-text) !important;
+  font: 500 13px/20px var(--yt15-font) !important;
+  letter-spacing: normal !important;
+}
+
+html[data-yt15="on"] ytd-comments ytd-comments-header-renderer #sort-menu {
+  --yt15-glyph: var(--yt15-text) !important;
+  --yt-spec-text-secondary: var(--yt15-text) !important;
+  margin: 0 !important;
+  color: var(--yt15-text) !important;
+  border-radius: 2px !important;
+  box-shadow: inset 0 0 0 1px var(--yt15-border), 0 1px 1px #0001 !important;
+  background: var(--yt15-sort) !important;
+}
+html[data-yt15="on"] ytd-comments ytd-comments-header-renderer #sort-menu:is(:hover, :focus-within) {
+  box-shadow: inset 0 0 0 1px var(--yt15-muted) !important;
+}
+html[data-yt15="on"] ytd-comments ytd-comments-header-renderer #sort-menu :is(
+  #trigger, tp-yt-paper-button[slot="dropdown-trigger"], button[aria-haspopup], .dropdown-trigger
+) {
+  box-sizing: border-box !important;
+  min-height: 29px !important;
+  height: auto !important;
+  margin: 0 !important;
+  padding: 0 10px !important;
+  border-radius: 2px !important;
+  background: transparent !important;
+}
+html[data-yt15="on"] ytd-comments#comments #sort-menu :is(
+  yt-sort-filter-sub-menu-renderer, yt-dropdown-menu, #trigger, .dropdown-trigger, #label, #label *,
+  #label-text, #label-icon, button[aria-haspopup], .yt-spec-button-shape-next__button-text-content,
+  .ytSpecButtonShapeNextButtonTextContent
+) {
+  color: var(--yt15-text) !important;
+  opacity: 1 !important;
+  font: 500 12px/18px var(--yt15-font) !important;
+  text-transform: none !important;
+  letter-spacing: normal !important;
+}
+html[data-yt15="on"] ytd-comments #sort-menu :is(#label-icon, #trigger yt-icon, .dropdown-trigger yt-icon) {
+  margin-inline: 0 5px !important;
+  width: 16px !important;
+  height: 16px !important;
+}
+html[data-yt15="on"] ytd-comments :is(#placeholder-area #placeholder, #simplebox-placeholder) {
+  color: var(--yt15-muted) !important;
+  font: 400 13px/18px var(--yt15-font) !important;
+}
+
+html[data-yt15="on"] ytd-comments ytd-comment-thread-renderer {
+  margin-block: 0 19px !important;
+  padding-block: 0 !important;
+  border-radius: 0 !important;
+}
+
+/* Each nested reply group gets one thin rule, even when the modern subthread
+   component is inside a legacy replies container. Keep the clickable gutter. */
+html[data-yt15="on"] ytd-comments :is(
+  ytd-comment-replies-renderer, ytd-comment-reply-renderer, [is-reply],
+  .ytSubThreadSubThreadContent, .yt-sub-thread-wiz__sub-thread-content, #reply-dialog
+) {
+  --yt15-avatar: 28px;
+  --yt15-gutter: 8px;
+  --yt15-indent: 23px;
+}
+
+html[data-yt15="on"] ytd-comments :is(ytd-comment-thread-renderer, ytd-comment-view-model) > #replies {
+  margin-inline-start: var(--yt15-indent) !important;
+}
+
+html[data-yt15="on"] ytd-comments :is(
+  ytd-comment-replies-renderer, .ytSubThreadSubThreadContent, .yt-sub-thread-wiz__sub-thread-content
+) {
+  box-sizing: border-box !important;
+  min-inline-size: 0 !important;
+  margin-block: 0 !important;
+  border-inline-start: 1px solid var(--yt15-line) !important;
+  padding-inline-start: var(--yt15-rail) !important;
+  border-radius: 0 !important;
+}
+
+html[data-yt15="on"] ytd-comments #replies > ytd-comment-replies-renderer {
+  margin-inline-start: 0 !important;
+}
+
+html[data-yt15="on"] ytd-comments ytd-comment-replies-renderer:has(> :is(
+  yt-sub-thread, .ytSubThreadHost, .ytSubThreadSubThreadContent, .yt-sub-thread-wiz__sub-thread-content
+)) {
+  border-inline-start: 0 !important;
+  padding-inline-start: 0 !important;
+}
+
+html[data-yt15="on"] ytd-comments :is(
+  .threadline, .ytSubThreadThreadline, .yt-sub-thread-wiz__threadline, .yt-sub-thread__threadline
+) {
+  background: transparent !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+}
+
+html[data-yt15="on"] ytd-comments :is(
+  .threadline, .ytSubThreadThreadline, .yt-sub-thread-wiz__threadline, .yt-sub-thread__threadline
+) :is(path, line) {
+  stroke: transparent !important;
+  fill: transparent !important;
+}
+
+html[data-yt15="on"] ytd-comments :is(ytd-comment-replies-renderer, .ytSubThreadSubThreadContent) :is(
+  ytd-comment-renderer, ytd-comment-view-model, ytd-comment-reply-renderer
+) {
+  margin-block: 7px !important;
+}
+
+html[data-yt15="on"] ytd-comments :is(ytd-comment-view-model, ytd-comment-renderer) #main {
+  min-inline-size: 0 !important;
+  padding-block: 0 !important;
+}
+
+html[data-yt15="on"] ytd-comments :is(ytd-comment-view-model, ytd-comment-renderer) :is(
+  #body, #header, #content, #content-text, #action-buttons, #toolbar, #action-buttons ytd-comment-action-buttons-renderer
+) {
+  margin-block: 0 !important;
+  padding-block: 0 !important;
+  min-height: 0 !important;
+}
+
+html[data-yt15="on"] ytd-comments :is(ytd-comment-view-model, ytd-comment-renderer) #header-author {
+  min-height: 18px !important;
+  margin-block: 0 !important;
+  padding-block: 0 !important;
+  align-items: center !important;
+}
+
+/* Do not resize images inside the text, creator hearts or verification badges. */
+html[data-yt15="on"] ytd-comments #author-thumbnail {
+  margin-inline-end: var(--yt15-gutter) !important;
+  flex-shrink: 0 !important;
+  width: var(--yt15-avatar) !important;
+}
+
+html[data-yt15="on"] ytd-comments #author-thumbnail :is(
+  yt-img-shadow, img, .ytSpecAvatarShapeHost, .ytSpecAvatarShapeImage, .ytAvatarShapeImage,
+  .yt-spec-avatar-shape, .yt-spec-avatar-shape__image, .yt-spec-avatar-shape-wiz, .yt-spec-avatar-shape-wiz__image
+) {
+  border-radius: 0 !important;
+  width: var(--yt15-avatar) !important;
+  height: var(--yt15-avatar) !important;
+  object-fit: cover !important;
+}
+
+html[data-yt15="on"] ytd-comments #header-author #author-text {
+  margin-inline-end: 8px !important;
+}
+
+html[data-yt15="on"] ytd-comments :is(#author-text, #author-text > span, #author-text > yt-formatted-string) {
+  font: 500 13px/18px var(--yt15-font) !important;
+  letter-spacing: normal !important;
+}
+
+html[data-yt15="on"] ytd-comments :is(
+  #author-text:not([is-owner]), #author-text:not([is-owner]) > span,
+  #author-text:not([is-owner]) > yt-formatted-string, #content-text a
+) {
+  color: var(--yt15-blue) !important;
+}
+
+html[data-yt15="on"] ytd-comments #author-text[is-owner] {
+  color: var(--yt15-panel) !important;
+  background: var(--yt15-text) !important;
+  border-radius: 2px !important;
+  padding-inline: 4px !important;
+}
+
+html[data-yt15="on"] ytd-comments :is(
+  #published-time-text a, .published-time-text a, #header-author #published-time-text,
+  #header-author .published-time-text, #vote-count-middle, #vote-count-left
+) {
+  color: var(--yt15-muted) !important;
+  font: 400 11px/16px var(--yt15-font) !important;
+}
+
+html[data-yt15="on"] ytd-comments :is(#comment, ytd-comment-view-model, ytd-comment-renderer) :is(
+  #content-text, #content-text > .ytAttributedStringHost, #content-text > .yt-attributed-string-wiz
+) {
+  color: var(--yt15-text) !important;
+  font: 400 13px/18px var(--yt15-font) !important;
+  letter-spacing: normal !important;
+  overflow-wrap: anywhere !important;
+}
+
+/* Only suppress decorative portraits next to a disclosure. Never remove the
+   real reply author's profile link, a creator heart or an interactive stack. */
+html[data-yt15="on"] ytd-comments #replies :is(
+  #creator-thumbnail, #avatar-stack, yt-avatar-stack-view-model, yt-avatar-stack,
+  .ytAvatarStackViewModelHost, .yt-avatar-stack-view-model-wiz, .yt-avatar-stack-view-model,
+  yt-facepile-view-model, .ytFacepileViewModelHost
+):not(a, button, [role="button"], [tabindex], :has(a, button, [role="button"], [tabindex]),
+  #author-thumbnail *, #creator-heart *, ytd-creator-heart-renderer *, #content-text *),
+html[data-yt15="on"] ytd-comments #replies #creator-thumbnail + span.dot {
+  display: none !important;
+}
+
+/* Use the existing translated count, chevron and expanded state. Modern
+   continuation buttons may be siblings of the old #more-replies node. */
+html[data-yt15="on"] ytd-comments :is(
+  #more-replies, #less-replies, #more-replies-icon, #less-replies-icon,
+  #more-replies-sub-thread, #less-replies-sub-thread, #continuation
+) :is(button, tp-yt-paper-button),
+html[data-yt15="on"] ytd-comments #replies :is(
+  ytd-button-renderer.ytd-comment-replies-renderer button,
+  ytd-continuation-item-renderer button, #more-replies-button, #less-replies-button,
+  #expander > :is(.more-button, .less-button) button,
+  button[aria-expanded]:not(ytd-comment-view-model button, ytd-comment-renderer button)
+) {
+  background: transparent !important;
+  color: var(--yt15-blue) !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  border-radius: 2px !important;
+  font: 500 12px/17px var(--yt15-font) !important;
+  letter-spacing: normal !important;
+  text-transform: none !important;
+  height: auto !important;
+  min-height: 24px !important;
+  padding: 2px 4px !important;
+  margin-block: 0 !important;
+}
+
+html[data-yt15="on"] ytd-comments #replies :is(
+  #more-replies button, #less-replies button, #more-replies-sub-thread button, #less-replies-sub-thread button,
+  ytd-button-renderer.ytd-comment-replies-renderer button, ytd-continuation-item-renderer button,
+  button[aria-expanded]:not(ytd-comment-view-model button, ytd-comment-renderer button)
+) :is(
+  .yt-spec-button-shape-next__button-text-content, .ytSpecButtonShapeNextButtonTextContent,
+  .yt-spec-button-shape-next-wiz__button-text-content, .yt-core-attributed-string, .ytAttributedStringHost,
+  .yt-attributed-string-wiz
+) {
+  font: inherit !important;
+  color: var(--yt15-blue) !important;
+  letter-spacing: normal !important;
+}
+
+html[data-yt15="on"] ytd-comments #replies :is(
+  ytd-button-renderer.ytd-comment-replies-renderer button, ytd-continuation-item-renderer button,
+  button[aria-expanded]:not(ytd-comment-view-model button, ytd-comment-renderer button)
+) :is(.yt-spec-button-shape-next__icon, .ytSpecButtonShapeNextIcon, .yt-spec-button-shape-next-wiz__icon),
+html[data-yt15="on"] ytd-comments :is(
+  #more-replies, #less-replies, #more-replies-sub-thread, #less-replies-sub-thread,
+  #more-replies-icon, #less-replies-icon
+) :is(.yt-spec-button-shape-next__icon, .ytSpecButtonShapeNextIcon, .yt-spec-button-shape-next-wiz__icon) {
+  order: -1 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  margin-inline: 0 5px !important;
+  width: 14px !important;
+  height: 14px !important;
+  color: var(--yt15-blue) !important;
+}
+
+/* Text-only versions have no native chevron. Never duplicate a separate icon button. */
+html[data-yt15="on"] ytd-comments :not(:has(> :is(#more-replies-icon, #less-replies-icon))) > :is(
+  #more-replies, #less-replies, #more-replies-sub-thread, #less-replies-sub-thread
+) button:not(:has(svg, yt-icon, img))::before {
+  content: "";
+  display: inline-block;
+  margin-inline-end: 5px;
+  border-inline: 4px solid transparent;
+  border-top: 5px solid currentColor;
+  vertical-align: middle;
+}
+
+html[data-yt15="on"] ytd-comments :is(#less-replies, #less-replies-sub-thread) button::before {
+  transform: rotate(180deg);
+}
+
+/* The original actions sat on a single, compact row below the text.
+   Keep the icon hit areas larger than the glyphs themselves. */
+html[data-yt15="on"] ytd-comments :is(#toolbar, #action-buttons) {
+  align-items: center !important;
+  row-gap: 0 !important;
+}
+html[data-yt15="on"] ytd-comments :is(#toolbar, #action-buttons) :is(
+  #reply-button-end, #reply-button, #like-button, #dislike-button, #vote-up-button,
+  #vote-down-button, #vote-count-middle, #vote-count-left
+) {
+  margin: 0 !important;
+}
+html[data-yt15="on"] ytd-comments :is(#toolbar, #action-buttons) :is(#reply-button-end, #reply-button) {
+  order: -1 !important;
+  margin-inline-end: 8px !important;
+}
+html[data-yt15="on"] ytd-comments#comments :is(#toolbar, #action-buttons) :is(#vote-count-middle, #vote-count-left) {
+  color: var(--yt15-blue) !important;
+  margin-inline-end: 3px !important;
+}
+
+html[data-yt15="on"] ytd-comments :is(
+  #reply-button-end button, #reply-button button, #reply-button-end tp-yt-paper-button,
+  ytd-expander #more, ytd-expander #less, #more .more-button, #less .less-button
+) {
+  color: var(--yt15-muted) !important;
+  font: 400 11px/16px var(--yt15-font) !important;
+  text-transform: none !important;
+  background: transparent !important;
+  border-radius: 2px !important;
+}
+
+html[data-yt15="on"] ytd-comments :is(#reply-button-end, #reply-button) :is(button, tp-yt-paper-button) {
+  padding: 0 2px !important;
+  min-width: 0 !important;
+  min-height: 24px !important;
+  height: auto !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+
+html[data-yt15="on"] ytd-comments :is(#like-button, #dislike-button, #vote-up-button, #vote-down-button) button {
+  color: var(--yt15-muted) !important;
+  background: transparent !important;
+  border-radius: 2px !important;
+  padding: 0 !important;
+  min-width: 24px !important;
+  width: auto !important;
+  height: 24px !important;
+}
+
+html[data-yt15="on"] ytd-comments :is(#like-button, #dislike-button, #vote-up-button, #vote-down-button) button :is(
+  yt-icon, svg, .yt-spec-button-shape-next__icon, .ytSpecButtonShapeNextIcon
+) {
+  width: 15px !important;
+  height: 15px !important;
+  margin: 0 !important;
+}
+
+html[data-yt15="on"] ytd-comments #action-buttons :is(
+  #translate-button, #translate-comment, #comment-translate-button, #translate, #show-original-button
+) button {
+  font: 400 11px/16px var(--yt15-font) !important;
+  padding: 0 5px !important;
+  min-height: 24px !important;
+  height: auto !important;
+  color: var(--yt15-muted) !important;
+  background: transparent !important;
+  border-radius: 2px !important;
+}
+
+html[data-yt15="on"] ytd-comments :is(
+  #like-button, #dislike-button, #vote-up-button, #vote-down-button
+) button:is([aria-pressed="true"], :enabled:hover) {
+  color: var(--yt15-blue) !important;
+}
+
+html[data-yt15="on"] ytd-comments :is(
+  #author-text, #published-time-text a, .published-time-text a, #content-text a, #reply-button-end button,
+  #reply-button button, #more-replies button, #less-replies button, #more-replies-sub-thread button,
+  #less-replies-sub-thread button, ytd-expander #more, ytd-expander #less, ytd-comment-replies-renderer ytd-continuation-item-renderer button
+):is(:hover, :focus-visible) {
+  text-decoration: underline !important;
+  text-underline-offset: 2px !important;
+}
+
+/* The editable node, its placeholder and submit/cancel actions stay native. */
+html[data-yt15="on"] ytd-comments :is(ytd-comment-simplebox-renderer, ytd-commentbox) {
+  margin-block: 0 !important;
+  padding-block: 0 !important;
+}
+html[data-yt15="on"] ytd-comments ytd-comment-simplebox-renderer #placeholder-area {
+  min-height: var(--yt15-avatar) !important;
+  margin-block: 0 !important;
+  padding-block: 9px !important;
+  align-items: flex-start !important;
+}
+html[data-yt15="on"] ytd-comments ytd-comment-simplebox-renderer #placeholder-area #placeholder {
+  padding: 0 !important;
+  margin: 0 !important;
+}
+html[data-yt15="on"] ytd-comments :is(#placeholder-area, #contenteditable-root[contenteditable]) {
+  box-sizing: border-box !important;
+  color: var(--yt15-text) !important;
+  caret-color: var(--yt15-text) !important;
+  background-color: var(--yt15-panel) !important;
+  border: 1px solid var(--yt15-border) !important;
+  border-radius: 0 !important;
+  padding: 7px 9px !important;
+  font: 400 13px/18px var(--yt15-font) !important;
+}
+
+html[data-yt15="on"] ytd-comments #placeholder-area:hover {
+  background-color: var(--yt15-hover) !important;
+}
+
+html[data-yt15="on"] ytd-comments #contenteditable-root[contenteditable]:focus {
+  border-color: var(--yt15-blue) !important;
+}
+
+html[data-yt15="on"] ytd-comments :is(#cancel-button, #submit-button) button {
+  background: var(--yt15-bg) !important;
+  color: var(--yt15-muted) !important;
+  border: 1px solid var(--yt15-border) !important;
+  border-radius: 2px !important;
+  font: 500 12px/17px var(--yt15-font) !important;
+}
+
+html[data-yt15="on"] ytd-comments #submit-button button:enabled:not([aria-disabled="true"]) {
+  color: var(--yt15-panel) !important;
+  background-color: var(--yt15-blue) !important;
+  border-color: var(--yt15-blue) !important;
+}
+
+html[data-yt15="on"] ytd-comments :is(a, button, [role="button"], [contenteditable="true"]):focus-visible {
+  outline: 2px solid var(--yt15-blue) !important;
+  outline-offset: 2px !important;
+}
+
+@media (max-width: 700px) {
+  html[data-yt15="on"] ytd-comments {
+    --yt15-avatar: 32px;
+    --yt15-gutter: 7px;
+    --yt15-indent: 10px;
+    --yt15-rail: 7px;
+  }
+
+  html[data-yt15="on"] ytd-comments :is(ytd-comment-replies-renderer, [is-reply], #reply-dialog) {
+    --yt15-avatar: 24px;
+    --yt15-gutter: 6px;
+  }
+}
+
+/* In the threaded layout the decorative curves are drawn by pseudo-elements
+   on separate layers. Fade that paint only. Keep the native hit area in place. */
+html[data-yt15="on"] ytd-comments :is(
+  .threadline, .ytSubThreadThreadline, .yt-sub-thread-wiz__threadline, .yt-sub-thread__threadline,
+  #threadline, #thread-line, .thread-line
+):not(:has(button, a, [role="button"])) {
+  opacity: 0 !important;
+}
+html[data-yt15="on"] ytd-comments ytd-comment-replies-renderer:has(:is(
+  .ytSubThreadSubThreadContent, .yt-sub-thread-wiz__sub-thread-content, #collapsed-threads
+)) {
+  padding-inline-start: 0 !important;
+  border-inline-start: none !important;
+}
+html[data-yt15="on"] ytd-comments #replies:has(#collapsed-threads) {
+  margin-inline-start: 0 !important;
+}
+html[data-yt15="on"] ytd-comments #collapsed-threads :is(
+  .ytSubThreadSubThreadContent, .yt-sub-thread-wiz__sub-thread-content
+) {
+  padding-inline-start: 0 !important;
+  margin-block: 0 !important;
+  border-inline-start: 0 !important;
+}
+html[data-yt15="on"] ytd-comments :is(#more-replies, #less-replies,
+  #more-replies-sub-thread, #less-replies-sub-thread) button svg {
+  width: 14px !important;
+  height: 14px !important;
+  color: var(--yt15-blue) !important;
+  fill: currentColor !important;
+}
+html[data-yt15="on"] ytd-comments :is(ytd-comment-simplebox-renderer, ytd-commentbox, ytd-comment-dialog-renderer)
+  :is(#author-thumbnail, #author-thumbnail a, #author-thumbnail yt-img-shadow, #author-thumbnail img,
+      #avatar, #avatar img, #author-photo, #author-photo img, #commentbox-avatar, #commentbox-avatar img) {
+  width: var(--yt15-avatar) !important;
+  height: var(--yt15-avatar) !important;
+  border-radius: 0 !important;
+  object-fit: cover !important;
+}
+html[data-yt15="on"] ytd-comments :is(#action-buttons, #toolbar) :is(
+  #like-button,#dislike-button,#vote-up-button,#vote-down-button
+) button:is([aria-pressed="true"],:hover) :is(yt-icon,svg,svg path:not([fill="none"])) {
+  color: var(--yt15-blue) !important;
+  fill: currentColor !important;
+}
+
+html[data-yt15="on"] ytd-comments :is(ytd-comment-view-model,ytd-comment-renderer) #author-thumbnail {
+  align-self: flex-start !important;
+  height: var(--yt15-avatar) !important;
+  border-radius: 0 !important;
+}

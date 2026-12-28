@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tube2015</title>
+  <link rel="stylesheet" href="popup.css">
+  <script defer src="popup.js"></script>
+</head>
+<body>
+  <header>
+    <h1>Tube<span>2015</span></h1>
+    <span>Только на YouTube</span>
+  </header>
+  <button id="toggle" type="button" role="switch" aria-checked="true" aria-labelledby="label" disabled>
+    <span class="preview" aria-hidden="true">
+      <span class="mast"><i></i><i></i><i></i></span>
+      <span class="guide"></span>
+      <span class="videos">
+        <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+      </span>
+    </span>
+    <span class="setting">
+      <span>
+        <span id="label">Классическая тема</span>
+        <span id="state">Загрузка…</span>
+      </span>
+      <span class="switch" aria-hidden="true"></span>
+    </span>
+  </button>
+  <div class="palettes" role="group" aria-label="Палитра 2015">
+    <button type="button" id="light" aria-pressed="true" disabled>☀　Светлая</button>
+    <button type="button" id="dark" aria-pressed="false" disabled>☾　Тёмная</button>
+  </div>
+  <p id="error" role="alert" hidden></p>
+</body>
+</html>

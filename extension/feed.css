@@ -1,0 +1,747 @@
+/* Desktop browse, channel and search views only. */
+html[data-yt15="on"] :is(ytd-browse, ytd-search) {
+  --yt15-columns: 1;
+  --yt15-paper: 0 1px 2px rgba(0, 0, 0, .12);
+  background-color: var(--yt15-bg) !important;
+}
+
+@media (min-width: 520px) {
+  html[data-yt15="on"] ytd-browse { --yt15-columns: 2; }
+}
+@media (min-width: 760px) {
+  html[data-yt15="on"] ytd-browse { --yt15-columns: 3; }
+}
+@media (min-width: 980px) {
+  html[data-yt15="on"] ytd-browse { --yt15-columns: 4; }
+}
+@media (min-width: 1300px) {
+  html[data-yt15="on"] ytd-browse { --yt15-columns: 5; }
+}
+@media (min-width: 1520px) {
+  html[data-yt15="on"] ytd-browse { --yt15-columns: 6; }
+}
+@media (min-width: 1740px) {
+  html[data-yt15="on"] ytd-browse { --yt15-columns: 7; }
+}
+@media (min-width: 1960px) {
+  html[data-yt15="on"] ytd-browse { --yt15-columns: 8; }
+}
+
+/* Resize only the flat grid. Older row wrappers, sliders, Shorts shelves and
+   continuation elements retain their own sizing and scroll measurements. */
+html[data-yt15="on"] ytd-browse ytd-rich-grid-renderer > #contents {
+  box-sizing: border-box !important;
+  max-width: 1792px !important;
+  margin-inline: auto !important;
+  padding: 16px clamp(4px, 1vw, 16px) 0 !important;
+  background-color: #fff !important;
+  box-shadow: var(--yt15-paper) !important;
+}
+
+html[data-yt15="on"] ytd-browse ytd-rich-grid-renderer > #contents > ytd-rich-item-renderer:not([is-slim-media]):not([is-post]) {
+  --ytd-rich-grid-items-per-row: var(--yt15-columns) !important;
+  --ytd-rich-grid-item-margin: 12px !important;
+  width: calc(100% / var(--yt15-columns) - 12.1px) !important;
+  margin-inline: 6px !important;
+  margin-block-end: 22px !important;
+}
+
+/* Home: a centred paper sheet on the grey canvas. Keep the grid's parent
+   full width so the topic bar, fixed controls and masthead remain native.
+   A full row has five or six 196 × 110 covers, 10px gaps and 18px gutters. */
+html[data-yt15="on"] ytd-browse[page-subtype="home"] ytd-rich-grid-renderer > #contents {
+  width: calc(100% - clamp(8px, 2vw, 28px)) !important;
+  max-width: var(--yt15-home-limit) !important;
+  margin: 10px auto 24px !important;
+  padding: 0 clamp(3px, 1.2vw, 13px) !important;
+  background-color: var(--yt15-panel) !important;
+  border-radius: 0 !important;
+}
+
+/* Only flatten the sizing of direct grid cards. Native shelves, advertising
+   sections, old row wrappers and infinite-scroll sentinels span a whole line.
+   Auto-fill measures the space left by the guide, even when it is toggled. */
+html[data-yt15="on"] ytd-browse[page-subtype="home"] ytd-rich-grid-renderer
+  > #contents:not([hidden]):has(> ytd-rich-item-renderer:not([is-slim-media], [is-post])) {
+  display: grid !important;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 192px), 1fr)) !important;
+  align-items: stretch !important;
+  align-content: start !important;
+  gap: 0 !important;
+}
+html[data-yt15="on"] ytd-browse[page-subtype="home"] ytd-rich-grid-renderer
+  > #contents > :is(:not(ytd-rich-item-renderer), [is-slim-media], [is-post]) {
+  grid-column: 1 / -1 !important;
+  min-width: 0 !important;
+}
+html[data-yt15="on"] ytd-browse[page-subtype="home"] ytd-rich-grid-renderer
+  > #contents > ytd-rich-item-renderer:not([is-slim-media], [is-post]) {
+  box-sizing: border-box !important;
+  width: auto !important;
+  min-width: 0 !important;
+  max-width: none !important;
+  align-self: stretch !important;
+  margin: 0 !important;
+  padding: 16px 5px 18px !important;
+  border-block-end: 1px solid var(--yt15-line) !important;
+}
+html[data-yt15="on"] ytd-browse[page-subtype="home"] ytd-rich-grid-renderer
+  > #contents > ytd-rich-item-renderer :is(#content, yt-lockup-view-model, ytd-rich-grid-media) {
+  min-width: 0 !important;
+}
+html[data-yt15="on"] ytd-browse[page-subtype="home"] ytd-rich-grid-renderer
+  > #contents > ytd-rich-item-renderer :is(.ytLockupViewModelRichGridLegacyMargin,
+  .yt-lockup-view-model--rich-grid-legacy-margin, .yt-lockup-view-model-wiz--rich-grid-legacy-margin) {
+  margin-block: 0 !important;
+}
+html[data-yt15="on"] ytd-browse[page-subtype="home"] ytd-rich-grid-renderer
+  > #contents > ytd-rich-section-renderer :is(ytd-rich-shelf-renderer, ytd-shelf-renderer) {
+  border-block-start: 0 !important;
+  border-block-end: 1px solid var(--yt15-line) !important;
+  margin-block: 0 !important;
+}
+
+/* 60 equal tracks divide exactly into 1, 2, 3, 4, 5 or 6 cards. Ordinary
+   cards use the current column count, short rows override only their span.
+   Preserve auto-fill until the responsive measurements are available. */
+html[data-yt15="on"] ytd-browse[page-subtype="home"] ytd-rich-grid-renderer
+  > #contents[data-yt15-columns]:not([hidden]):has(> ytd-rich-item-renderer) {
+  grid-template-columns: repeat(60, minmax(0, 1fr)) !important;
+  --yt15-split: 37;
+  --yt15-span: 60;
+  &[data-yt15-columns="2"] { --yt15-span: 30; }
+  &[data-yt15-columns="3"] { --yt15-span: 20; }
+  &[data-yt15-columns="4"] { --yt15-span: 15; }
+  &[data-yt15-columns="5"] { --yt15-span: 12; }
+  &[data-yt15-columns="6"] {
+    --yt15-span: 10;
+    --yt15-split: 31;
+  }
+  & > ytd-rich-item-renderer:not([is-slim-media], [is-post]) {
+    grid-column-end: span var(--yt15-span);
+    &[data-yt15-row="1"] { --yt15-span: 60; }
+    &[data-yt15-row="2"] { --yt15-span: 30; }
+    &[data-yt15-row="3"] { --yt15-span: 20; }
+    &[data-yt15-row="4"] { --yt15-span: 15; }
+    &[data-yt15-row="5"] { --yt15-span: 12; }
+  }
+}
+
+/* Reset the link's extra spacing only. Older thumbnail hosts use percentage
+   padding to give their absolutely positioned images a 16:9 drawing area. */
+html[data-yt15="on"] ytd-browse[page-subtype="home"] ytd-rich-grid-renderer
+  > #contents > ytd-rich-item-renderer:not([is-post], [is-slim-media])
+  :is(.ytLockupViewModelContentImage, .yt-lockup-view-model__content-image,
+      .yt-lockup-view-model-wiz__content-image)[href^="/watch?"] {
+  box-sizing: border-box !important;
+  aspect-ratio: 16 / 9 !important;
+  min-height: 0 !important;
+  height: auto !important;
+  margin-block: 0 !important;
+  padding-block: 0 !important;
+}
+
+/* Reserve one heading per run of recommendations. The cards are still the
+   grid's original children, so no injected row enters YouTube's item list. */
+html[data-yt15="on"] ytd-browse[page-subtype="home"] ytd-rich-grid-renderer
+  > #contents > ytd-rich-item-renderer[data-yt15-section] {
+  position: relative !important;
+  padding-block-start: 43px !important;
+  & > .tube2015-section-name {
+    position: absolute;
+    inset-block-start: 11px;
+    inset-inline-start: 5px;
+    margin: 0;
+    max-width: calc(100% - 10px);
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    color: var(--yt15-text);
+    font: 500 15px/22px var(--yt15-font);
+    letter-spacing: normal;
+    pointer-events: none;
+  }
+}
+
+/* Short rows read like the compact videos in the lead. Keep miniature
+   windows in the regular stacked layout and leave custom promotions alone. */
+html[data-yt15="on"] ytd-browse[page-subtype="home"] ytd-rich-grid-renderer
+  > #contents[data-yt15-columns] > ytd-rich-item-renderer:is([data-yt15-row="1"], [data-yt15-row="2"]) {
+  container: yt15-card / inline-size;
+}
+@container yt15-card (min-width: 348px) {
+  html[data-yt15="on"] ytd-browse[page-subtype="home"] ytd-rich-item-renderer:is([data-yt15-row="1"], [data-yt15-row="2"])
+    :is(.ytLockupViewModelVertical, .yt-lockup-view-model--vertical, .yt-lockup-view-model-wiz--vertical):has(
+      > a[href^="/watch?"] + :is(.ytLockupViewModelMetadata, .yt-lockup-view-model__metadata, .yt-lockup-view-model-wiz__metadata)
+    ) {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: flex-start !important;
+    gap: 9px !important;
+    & > :is(.ytLockupViewModelContentImage, .yt-lockup-view-model__content-image, .yt-lockup-view-model-wiz__content-image) {
+      flex: 0 0 clamp(120px, 32cqi, 160px) !important;
+      min-width: 0 !important;
+      width: auto !important;
+      margin: 0 !important;
+    }
+    & > :is(.ytLockupViewModelMetadata, .yt-lockup-view-model__metadata, .yt-lockup-view-model-wiz__metadata) {
+      flex: 1 1 0 !important;
+      min-width: 0 !important;
+      margin: 0 !important;
+    }
+  }
+}
+
+/* The old "What to Watch" lead used one large video beside three short
+   rows. Only opt in when all four slots are actual /watch links with an
+   adjacent metadata block. Other layouts and ad-first feeds stay uniform. */
+html[data-yt15="on"] ytd-browse[page-subtype="home"] ytd-rich-grid-renderer
+  > #contents:has(
+    > ytd-rich-item-renderer:first-child yt-lockup-view-model a[href^="/watch?"]
+      + :is(.ytLockupViewModelMetadata, .yt-lockup-view-model__metadata, .yt-lockup-view-model-wiz__metadata)
+  ):has(
+    > ytd-rich-item-renderer:nth-child(2) yt-lockup-view-model a[href^="/watch?"]
+      + :is(.ytLockupViewModelMetadata, .yt-lockup-view-model__metadata, .yt-lockup-view-model-wiz__metadata)
+  ):has(
+    > ytd-rich-item-renderer:nth-child(3) yt-lockup-view-model a[href^="/watch?"]
+      + :is(.ytLockupViewModelMetadata, .yt-lockup-view-model__metadata, .yt-lockup-view-model-wiz__metadata)
+  ):has(
+    > ytd-rich-item-renderer:nth-child(4) yt-lockup-view-model a[href^="/watch?"]
+      + :is(.ytLockupViewModelMetadata, .yt-lockup-view-model__metadata, .yt-lockup-view-model-wiz__metadata)
+  ):not(:has(> :nth-child(-n+4):is([hidden], [is-post], [is-slim-media]))) {
+  container: yt15-lead / inline-size;
+}
+/* December 2015 desktop: the featured clip takes two slots, its caption
+   one more. The six-across variant gives the extra slot to the text on
+   the right. Both variants keep three miniatures aligned to the large cover. */
+@container yt15-lead (min-width: 768px) {
+  html[data-yt15="on"] ytd-browse[page-subtype="home"] ytd-rich-grid-renderer
+    > #contents > ytd-rich-item-renderer:first-child {
+    grid-column: 1 / var(--yt15-split, 3) !important;
+    grid-row: 1 / 4 !important;
+    --yt15-cover: calc((200% - 10px) / 3);
+  }
+  html[data-yt15="on"] ytd-browse[page-subtype="home"] ytd-rich-grid-renderer
+    > #contents > ytd-rich-item-renderer:nth-child(n+2):nth-child(-n+4) {
+    grid-column: var(--yt15-split, 3) / -1 !important;
+    padding-block: 5px !important;
+    --yt15-cover: max(100px, calc((100% - 35.5556px) / 3));
+  }
+  html[data-yt15="on"] ytd-browse[page-subtype="home"] ytd-rich-grid-renderer
+    > #contents[data-yt15-columns="6"] > ytd-rich-item-renderer:nth-child(n+2):nth-child(-n+4) {
+    /* The right-hand cards span three slots too. 35.5556px at 16:9
+       accounts for the two vertical 10px gaps between the three videos. */
+    --yt15-cover: calc(((200% - 10px) / 3 - 35.5556px) / 3);
+  }
+  html[data-yt15="on"] ytd-browse[page-subtype="home"] ytd-rich-grid-renderer
+    > #contents > ytd-rich-item-renderer:nth-child(-n+4)
+    :is(#content, yt-lockup-view-model, .ytLockupViewModelVertical, .yt-lockup-view-model--vertical,
+        .yt-lockup-view-model-wiz--vertical) {
+    padding-block: 0 !important;
+    margin-block: 0 !important;
+    min-height: 0 !important;
+  }
+  html[data-yt15="on"] ytd-browse[page-subtype="home"] ytd-rich-grid-renderer
+    > #contents > ytd-rich-item-renderer:is(:nth-child(2), :nth-child(3)) {
+    border-block-end: 0 !important;
+  }
+  html[data-yt15="on"] ytd-browse[page-subtype="home"] ytd-rich-grid-renderer
+    > #contents > ytd-rich-item-renderer:nth-child(2):not([hidden]) {
+    padding-block-start: 16px !important;
+  }
+  html[data-yt15="on"] ytd-browse[page-subtype="home"] ytd-rich-grid-renderer
+    > #contents > ytd-rich-item-renderer:nth-child(4):not([hidden]) {
+    padding-block-end: 18px !important;
+  }
+  html[data-yt15="on"] ytd-browse[page-subtype="home"] ytd-rich-grid-renderer
+    > #contents > ytd-rich-item-renderer:nth-child(-n+4)
+    :is(.ytLockupViewModelVertical, .yt-lockup-view-model--vertical, .yt-lockup-view-model-wiz--vertical) {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: flex-start !important;
+    column-gap: 10px !important;
+  }
+  html[data-yt15="on"] ytd-browse[page-subtype="home"] ytd-rich-grid-renderer
+    > #contents > ytd-rich-item-renderer:nth-child(-n+4)
+    :is(.ytLockupViewModelContentImage, .yt-lockup-view-model__content-image, .yt-lockup-view-model-wiz__content-image) {
+    flex: 0 0 var(--yt15-cover) !important;
+    min-width: 0 !important;
+    width: auto !important;
+    margin: 0 !important;
+  }
+  html[data-yt15="on"] ytd-browse[page-subtype="home"] ytd-rich-grid-renderer
+    > #contents > ytd-rich-item-renderer:nth-child(-n+4)
+    :is(.ytLockupViewModelMetadata, .yt-lockup-view-model__metadata, .yt-lockup-view-model-wiz__metadata) {
+    flex: 1 1 0 !important;
+    min-width: 0 !important;
+    margin: 0 !important;
+  }
+}
+
+/* Prevent modern oversized hover washes from bleeding into adjacent cards. */
+html[data-yt15="on"] ytd-browse[page-subtype="home"] ytd-rich-item-renderer
+  :is(.ytLockupViewModelVertical, .yt-lockup-view-model--vertical, .yt-lockup-view-model-wiz--vertical)
+  > yt-touch-feedback-shape {
+  margin: -3px !important;
+  border-radius: 0 !important;
+}
+html[data-yt15="on"] ytd-browse[page-subtype="home"] ytd-rich-item-renderer
+  :is(.ytLockupViewModelVertical, .yt-lockup-view-model--vertical, .yt-lockup-view-model-wiz--vertical)
+  > yt-touch-feedback-shape > * {
+  border-radius: 0 !important;
+}
+
+html[data-yt15="on"] ytd-browse :is(ytd-shelf-renderer, ytd-rich-shelf-renderer) {
+  background: #fff !important;
+  border-top: 1px solid var(--yt15-line) !important;
+  border-radius: 0 !important;
+}
+
+html[data-yt15="on"] ytd-browse :is(ytd-shelf-renderer, ytd-rich-shelf-renderer) :is(#title, #title-text) {
+  color: #333 !important;
+  font: 500 15px/20px var(--yt15-font) !important;
+}
+
+/* Square video covers, including both generations of lockup view models. */
+html[data-yt15="on"] :is(ytd-browse, ytd-search) :is(
+  ytd-thumbnail, ytd-thumbnail #thumbnail, ytd-thumbnail yt-image,
+  yt-thumbnail-view-model, .ytThumbnailViewModelHost, .ytThumbnailViewModelImage,
+  .yt-thumbnail-view-model__image, .yt-thumbnail-view-model--medium,
+  .yt-thumbnail-view-model--large, yt-collection-thumbnail-view-model
+) {
+  border-radius: 0 !important;
+}
+
+html[data-yt15="on"] :is(ytd-browse, ytd-search) :is(
+  ytd-thumbnail-overlay-time-status-renderer,
+  yt-thumbnail-badge-view-model .ytBadgeShapeHost,
+  yt-thumbnail-badge-view-model .yt-badge-shape,
+  yt-thumbnail-badge-view-model .yt-badge-shape-wiz
+) {
+  border-radius: 0 !important;
+  font: 500 11px/15px var(--yt15-font) !important;
+}
+
+/* Keep the red live badge, paid labels and thumbnail actions unchanged. */
+html[data-yt15="on"] ytd-browse[page-subtype="home"] yt-thumbnail-badge-view-model :is(
+  .ytBadgeShapeThumbnailDefault, .yt-badge-shape--thumbnail-default, .yt-badge-shape-wiz--thumbnail-default
+) {
+  padding: 0 3px !important;
+  background-color: rgb(0 0 0 / 80%) !important;
+  color: white !important;
+}
+html[data-yt15="on"] ytd-browse[page-subtype="home"] yt-thumbnail-badge-view-model :is(
+  .ytBadgeShapeText, .yt-badge-shape__text, .yt-badge-shape-wiz__text
+) {
+  font: inherit !important;
+  letter-spacing: normal !important;
+}
+
+/* A single 4px gap below the cover. Keep YouTube's native wrappers, hit
+   targets and line clamping, including the independent menu column. */
+html[data-yt15="on"] ytd-browse ytd-rich-item-renderer :is(
+  .ytLockupViewModelVertical, .yt-lockup-view-model--vertical, .yt-lockup-view-model-wiz--vertical
+) {
+  row-gap: 0 !important;
+}
+
+html[data-yt15="on"] ytd-browse ytd-rich-item-renderer :is(
+  .ytLockupViewModelContentImage, .yt-lockup-view-model__content-image, .yt-lockup-view-model-wiz__content-image
+) {
+  margin-bottom: 0 !important;
+}
+
+html[data-yt15="on"] ytd-browse ytd-rich-item-renderer :is(
+  .ytLockupViewModelMetadata, .yt-lockup-view-model__metadata, .yt-lockup-view-model-wiz__metadata,
+  yt-lockup-view-model > yt-lockup-metadata-view-model, ytd-rich-grid-media #details
+) {
+  margin-top: 4px !important;
+  padding-top: 0 !important;
+  align-items: flex-start !important;
+}
+
+html[data-yt15="on"] ytd-browse ytd-rich-item-renderer :is(
+  .ytLockupViewModelMetadata, .yt-lockup-view-model__metadata, .yt-lockup-view-model-wiz__metadata
+) > :is(
+  yt-lockup-metadata-view-model, .ytLockupMetadataViewModelHost,
+  .yt-lockup-metadata-view-model, .yt-lockup-metadata-view-model-wiz
+) {
+  margin-top: 0 !important;
+  padding-top: 0 !important;
+  align-items: flex-start !important;
+}
+
+/* Align the first line of type with the image, including its optical
+   top bearing. Older cards use #meta, newer cards have a separate heading. */
+html[data-yt15="on"] ytd-browse ytd-rich-item-renderer :is(
+  .ytLockupMetadataViewModelTextContainer, .yt-lockup-metadata-view-model__text-container,
+  .yt-lockup-metadata-view-model-wiz__text-container, ytd-rich-grid-media #meta
+) {
+  align-self: flex-start !important;
+  min-width: 0 !important;
+  padding-top: 0 !important;
+  margin-top: 0 !important;
+  row-gap: 0 !important;
+}
+
+html[data-yt15="on"] ytd-browse ytd-rich-item-renderer :is(
+  yt-lockup-metadata-view-model h3, .ytLockupMetadataViewModelHeadingReset,
+  .yt-lockup-metadata-view-model__heading-reset, .yt-lockup-metadata-view-model-wiz__heading-reset,
+  ytd-rich-grid-media #meta h3, ytd-rich-grid-media #video-title-link,
+  ytd-rich-grid-media #video-title, .ytLockupMetadataViewModelTitle,
+  .yt-lockup-metadata-view-model__title, .yt-lockup-metadata-view-model-wiz__title
+) {
+  margin-block: 0 !important;
+  padding-block: 0 !important;
+  font: 500 13px/16px var(--yt15-font) !important;
+}
+
+html[data-yt15="on"] ytd-browse ytd-rich-item-renderer :is(
+  ytd-rich-grid-media #avatar-link,
+  .ytLockupMetadataViewModelAvatar, .yt-lockup-metadata-view-model__avatar,
+  .yt-lockup-metadata-view-model-wiz__avatar
+) {
+  align-self: flex-start !important;
+  flex-shrink: 0 !important;
+  margin-inline-end: 6px !important;
+  padding-top: 0 !important;
+  margin-top: 3px !important;
+}
+
+html[data-yt15="on"] ytd-browse ytd-rich-item-renderer :is(
+  ytd-rich-grid-media #avatar-link, ytd-rich-grid-media #avatar-link #avatar,
+  :is(.ytLockupMetadataViewModelAvatar, .yt-lockup-metadata-view-model__avatar,
+      .yt-lockup-metadata-view-model-wiz__avatar):not(:has(.ytSpecAvatarShapeLiveRing, [class*="live-ring"]))
+    :is(.yt-spec-avatar-shape, .yt-spec-avatar-shape-wiz, .ytSpecAvatarShapeHost,
+        .ytSpecAvatarShapeAvatarSizeMedium, .yt-spec-avatar-shape__avatar-size-medium,
+        .yt-spec-avatar-shape-wiz__avatar-size-medium, .ytSpecAvatarShapeImage)
+) {
+  width: 26px !important;
+  height: 26px !important;
+  border-radius: 2px !important;
+}
+html[data-yt15="on"] ytd-browse[page-subtype="home"] ytd-rich-item-renderer :is(
+  .ytLockupMetadataViewModelAvatar, .yt-lockup-metadata-view-model__avatar,
+  .yt-lockup-metadata-view-model-wiz__avatar
+):not(:has(.ytSpecAvatarShapeLiveRing, [class*="live-ring"])) {
+  width: 26px !important;
+  min-width: 26px !important;
+  flex-basis: auto !important;
+}
+html[data-yt15="on"] ytd-browse[page-subtype="home"] ytd-rich-item-renderer :is(
+  .ytLockupMetadataViewModelMenuButton, .yt-lockup-metadata-view-model__menu-button,
+  .yt-lockup-metadata-view-model-wiz__menu-button
+) {
+  align-self: flex-start !important;
+  flex-shrink: 0 !important;
+  margin-inline-end: 0 !important;
+}
+
+html[data-yt15="on"] ytd-browse ytd-rich-item-renderer :is(
+  .ytLockupMetadataViewModelMetadata, .yt-lockup-metadata-view-model__metadata,
+  .yt-lockup-metadata-view-model-wiz__metadata, ytd-rich-grid-media #metadata
+) {
+  margin-top: 1px !important;
+  padding-top: 0 !important;
+}
+
+html[data-yt15="on"] ytd-browse ytd-rich-item-renderer :is(
+  yt-content-metadata-view-model, .ytContentMetadataViewModelMetadataRow,
+  .yt-content-metadata-view-model__metadata-row, .yt-content-metadata-view-model-wiz__metadata-row,
+  ytd-rich-grid-media #metadata-line, ytd-rich-grid-media #metadata-line > span
+) {
+  margin-block: 0 !important;
+  padding-block: 0 !important;
+  row-gap: 0 !important;
+}
+
+/* Scope the title style to video cards, leaving badges, menus, buttons and
+   the HTML5 player alone. Preserve native title clamping and tooltips. */
+html[data-yt15="on"] :is(ytd-browse, ytd-search) :is(
+  ytd-rich-grid-media, ytd-grid-video-renderer, ytd-video-renderer,
+  ytd-playlist-renderer, ytd-grid-playlist-renderer,
+  yt-lockup-view-model, .ytLockupViewModelHost, .yt-lockup-view-model
+) :is(
+  #video-title, #video-title-link, #video-title yt-formatted-string,
+  .ytLockupMetadataViewModelTitle, .yt-lockup-metadata-view-model__title,
+  .yt-lockup-metadata-view-model-wiz__title,
+  h3 > a, h3 > a :is(.yt-core-attributed-string, .ytAttributedStringHost, .yt-attributed-string-wiz),
+  #video-title > span, #video-title-link > span, .ytLockupMetadataViewModelTitle > span
+) {
+  color: var(--yt15-blue) !important;
+  font: var(--yt15-title, 500 13px/16px var(--yt15-font)) !important;
+  letter-spacing: normal !important;
+}
+
+html[data-yt15="on"] :is(ytd-browse, ytd-search) :is(
+  #video-title, #video-title-link,
+  :is(yt-lockup-view-model, .ytLockupViewModelHost, .yt-lockup-view-model) h3 > a,
+  ytd-channel-name a, yt-content-metadata-view-model a
+):is(:hover, :focus-visible) {
+  color: var(--yt15-blue) !important;
+  text-decoration: underline !important;
+}
+
+html[data-yt15="on"] :is(ytd-browse, ytd-search) :is(
+  ytd-rich-grid-media, ytd-grid-video-renderer, ytd-video-renderer,
+  ytd-playlist-renderer, ytd-grid-playlist-renderer,
+  yt-lockup-view-model, .ytLockupViewModelHost, .yt-lockup-view-model
+) :is(
+  #metadata-line, #metadata-line > span, ytd-channel-name #text,
+  ytd-channel-name a:not(:hover), .ytContentMetadataViewModelMetadataRow,
+  .yt-content-metadata-view-model-wiz__metadata-row, .yt-content-metadata-view-model__metadata-row,
+  .ytContentMetadataViewModelMetadataText, .yt-content-metadata-view-model-wiz__metadata-text,
+  .yt-content-metadata-view-model__metadata-text,
+  yt-content-metadata-view-model :is(.yt-core-attributed-string, .ytAttributedStringHost, .yt-attributed-string-wiz, a)
+) {
+  color: var(--yt15-muted) !important;
+  font: 400 11px/15px var(--yt15-font) !important;
+}
+
+/* Compact filter tabs. Keep YouTube's scrolling, selection and focus rings. */
+html[data-yt15="on"] :is(ytd-browse, ytd-search) :is(
+  ytd-feed-filter-chip-bar-renderer #chips-wrapper, yt-chip-cloud-renderer,
+  ytd-tabbed-page-header #tabs-container, ytd-c4-tabbed-header-renderer #tabs-container
+) {
+  background-color: #fff !important;
+  box-shadow: inset 0 -1px var(--yt15-line) !important;
+}
+
+html[data-yt15="on"] :is(ytd-browse, ytd-search) :is(
+  yt-chip-cloud-chip-renderer, yt-chip-cloud-chip-renderer #chip-container,
+  yt-chip-cloud-chip-renderer #text, .ytChipShapeButtonReset, .ytChipShapeHost,
+  .ytTabShapeTabTitle, .yt-tab-shape__tab-title, .yt-tab-shape-wiz__tab-title
+) {
+  background-color: transparent !important;
+  border-radius: 0 !important;
+  color: #444 !important;
+  font: 400 13px/18px var(--yt15-font) !important;
+}
+
+html[data-yt15="on"] :is(ytd-browse, ytd-search) :is(
+  yt-chip-cloud-chip-renderer:is(:hover, [selected], [aria-selected="true"]),
+  :is(.ytChipShapeHost, .ytChipShapeButtonReset):is(:hover, [aria-selected="true"], [aria-pressed="true"]),
+  .ytChipShapeSelected
+) {
+  box-shadow: inset 0 -3px var(--yt15-red) !important;
+}
+
+html[data-yt15="on"] :is(ytd-browse, ytd-search) :is(
+  yt-chip-cloud-chip-renderer:is([selected], [aria-selected="true"]) #text,
+  .ytChipShapeSelected, .ytTabShapeTabSelected .ytTabShapeTabTitle
+) {
+  color: #222 !important;
+  font-weight: 500 !important;
+}
+
+html[data-yt15="on"] ytd-browse :is(
+  [aria-selected="true"], .ytTabShapeTabSelected, .yt-tab-shape__tab--tab-selected,
+  .yt-tab-shape-wiz__tab--tab-selected
+) :is(.ytTabShapeTabBar, .yt-tab-shape__tab-bar, .yt-tab-shape-wiz__tab-bar) {
+  background-color: var(--yt15-red) !important;
+}
+
+/* Search: the right column (related queries, info panels) stays independent. */
+html[data-yt15="on"] ytd-search #primary.ytd-two-column-search-results-renderer {
+  box-sizing: border-box !important;
+  background: #fff !important;
+  box-shadow: var(--yt15-paper) !important;
+  padding-inline: clamp(8px, 1.5vw, 20px) !important;
+}
+
+html[data-yt15="on"] ytd-search :is(
+  ytd-video-renderer, .ytLockupViewModelHorizontal,
+  .yt-lockup-view-model--horizontal, .yt-lockup-view-model-wiz--horizontal
+) {
+  --yt15-title: 400 18px/22px var(--yt15-font);
+  margin-top: 14px !important;
+}
+
+/* Suggested spelling corrections in the search results. */
+html[data-yt15="on"] ytd-search :is(ytd-did-you-mean-renderer, ytd-showing-results-for-renderer) {
+  padding-inline-start: 12px !important;
+  border-inline-start: 3px solid var(--yt15-red) !important;
+  color: #444 !important;
+  font: 400 14px/20px var(--yt15-font) !important;
+}
+
+@media (min-width: 800px) {
+  html[data-yt15="on"] ytd-search ytd-video-renderer ytd-thumbnail {
+    min-width: 0 !important;
+    max-width: clamp(180px, 21vw, 246px) !important;
+    margin-inline-end: 12px !important;
+  }
+}
+
+html[data-yt15="on"] ytd-search ytd-video-renderer :is(#description-text, .metadata-snippet-text) {
+  color: #666 !important;
+  font: 400 12px/17px var(--yt15-font) !important;
+}
+
+/* Channel masthead and subscribe controls. Leave channel artwork intact. */
+html[data-yt15="on"] ytd-browse :is(yt-page-header-renderer, ytd-c4-tabbed-header-renderer #channel-container) {
+  background-color: #fff !important;
+}
+
+html[data-yt15="on"] ytd-browse :is(yt-page-header-renderer h1, ytd-c4-tabbed-header-renderer #channel-name #text) {
+  color: #333 !important;
+  font: 400 24px/30px var(--yt15-font) !important;
+}
+
+html[data-yt15="on"] :is(ytd-browse, ytd-search) :is(ytd-subscribe-button-renderer, subscribe-button-view-model) button {
+  border-radius: 2px !important;
+  font: 500 13px/18px var(--yt15-font) !important;
+}
+
+html[data-yt15="on"] :is(ytd-browse, ytd-search) :is(ytd-subscribe-button-renderer, subscribe-button-view-model) button.yt-spec-button-shape-next--filled.yt-spec-button-shape-next--mono {
+  color: #fff !important;
+  background-color: var(--yt15-red) !important;
+}
+
+html[data-yt15="on"] :is(ytd-browse, ytd-search) :is(ytd-subscribe-button-renderer, subscribe-button-view-model) button.yt-spec-button-shape-next--filled.yt-spec-button-shape-next--mono:hover {
+  background-color: #a5151b !important;
+}
+
+/* The December desktop layout puts the channel and statistics on their own
+   lines. Keep the actual YouTube links and every non-text status badge. */
+html[data-yt15="on"] ytd-browse[page-subtype="home"] ytd-rich-grid-renderer
+  > #contents > ytd-rich-item-renderer:not([is-slim-media],[is-post]):has(a[href^="/watch?"]) {
+  & :is(yt-lockup-metadata-view-model, .ytLockupMetadataViewModelHost,
+        .yt-lockup-metadata-view-model, .yt-lockup-metadata-view-model-wiz) {
+    width: 100% !important;
+    min-width: 0 !important;
+    box-sizing: border-box !important;
+  }
+  & :is(.ytLockupMetadataViewModelTextContainer, .yt-lockup-metadata-view-model__text-container,
+        .yt-lockup-metadata-view-model-wiz__text-container, ytd-rich-grid-media #meta) {
+    flex: 1 1 auto !important;
+    padding-inline: 0 !important;
+  }
+
+  /* Only suppress redundant portraits. An avatar can be the sole channel
+     link or contain an active live ring, which must stay interactive. */
+  &:has(:is(yt-content-metadata-view-model, ytd-channel-name, .ytContentMetadataViewModelHost,
+       .yt-content-metadata-view-model, .yt-content-metadata-view-model-wiz)
+       a:is([href^="/@"],[href^="/channel/"],[href^="/user/"],[href^="/c/"],
+            [href^="https://www.youtube.com/@"],[href^="https://www.youtube.com/channel/"]))
+    :is(.ytLockupMetadataViewModelAvatar, .yt-lockup-metadata-view-model__avatar,
+        .yt-lockup-metadata-view-model-wiz__avatar, ytd-rich-grid-media #avatar-link):not(
+          :has(.ytSpecAvatarShapeLiveRing, [class*="live-ring"]), :focus-within) { display: none !important; }
+
+  & :is(yt-content-metadata-view-model, .ytContentMetadataViewModelHost,
+        .yt-content-metadata-view-model, .yt-content-metadata-view-model-wiz):not([hidden]) {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 0 !important;
+    min-width: 0 !important;
+    font: 400 11px/15px var(--yt15-font) !important;
+    color: var(--yt15-muted) !important;
+  }
+  & :is(.ytContentMetadataViewModelMetadataRow, .yt-content-metadata-view-model__metadata-row,
+        .yt-content-metadata-view-model-wiz__metadata-row):not([hidden]) {
+    margin-inline: 0 !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    line-height: 15px !important;
+    /* Compact experiments put the channel, views and age in a single flex
+       row. Wrap only the byline, preserving the verified badge and links. */
+    &:has(a[href^="/@"], a[href^="/channel/"], a[href^="/user/"], a[href^="/c/"]) {
+      display: flex !important;
+      flex-wrap: wrap !important;
+      height: auto !important;
+      max-height: none !important;
+      & > :is(span, yt-attributed-string, .ytContentMetadataViewModelMetadataText):has(a[href]) {
+        flex: 0 0 100% !important;
+        max-width: 100% !important;
+      }
+    }
+  }
+  & :is(.ytLockupMetadataViewModelMenuButton, .yt-lockup-metadata-view-model__menu-button,
+        .yt-lockup-metadata-view-model-wiz__menu-button) {
+    margin-inline-start: auto !important;
+  }
+
+  /* The native menu remains in the tab sequence. No hidden controls on a
+     touch screen, including Windows convertibles with a mouse attached. */
+  @media (hover: hover) and (pointer: fine) and (not (any-pointer: coarse)) {
+    &:not(:hover,:focus-within):not(:has([aria-expanded="true"]))
+      :is(.ytLockupMetadataViewModelMenuButton, .yt-lockup-metadata-view-model__menu-button,
+          .yt-lockup-metadata-view-model-wiz__menu-button, ytd-rich-grid-media #details #menu) {
+      opacity: 0 !important;
+    }
+  }
+}
+
+/* Only real channel shelves carry subscription controls. Do not add
+   controls to recommendations or the Shorts carousel. */
+html[data-yt15="on"] ytd-browse[page-subtype="home"]
+  :is(ytd-shelf-renderer, ytd-rich-shelf-renderer)
+  :is(#header, .ytShelfHeaderLayoutHost, yt-shelf-header-layout):has(
+    ytd-subscribe-button-renderer, subscribe-button-view-model) {
+  padding-block: 8px !important;
+  min-height: 0 !important;
+  & :is(#title, #title-text, h2, h2 a) {
+    color: var(--yt15-text) !important;
+    font: 500 15px/20px var(--yt15-font) !important;
+  }
+  & :is(ytd-subscribe-button-renderer, subscribe-button-view-model) button {
+    height: 24px !important;
+    min-height: 24px !important;
+    padding-inline: 8px !important;
+    border-radius: 2px !important;
+    font: 500 12px/16px var(--yt15-font) !important;
+  }
+}
+
+/* A dark YouTube account sets text colours directly on Shorts view models.
+   Only style the shelf in Home, never the full-screen Shorts player. */
+html[data-yt15="on"] ytd-browse[page-subtype="home"] :is(
+  ytd-rich-shelf-renderer, ytd-reel-shelf-renderer, ytd-rich-item-renderer[is-slim-media],
+  ytm-shorts-lockup-view-model, yt-shorts-lockup-view-model, .shortsLockupViewModelHost,
+  .shortsLockupViewModelHostOutsideMetadata, .shorts-lockup-view-model-v2
+) {
+  & :is(h3, h3 a, h3 a *, #video-title, #video-title *, .shortsLockupViewModelHostOutsideMetadataTitle,
+        .shortsLockupViewModelHostOutsideMetadataTitle *, .shorts-lockup-view-model-v2__title,
+        .shorts-lockup-view-model-v2__title *) {
+    color: var(--yt15-blue) !important;
+    font: 500 13px/16px var(--yt15-font) !important;
+    letter-spacing: normal !important;
+  }
+  & h3 a:is(:hover,:focus-visible) { text-decoration: underline !important; }
+  & :is(.shortsLockupViewModelHostOutsideMetadataSubhead, .shortsLockupViewModelHostOutsideMetadataSubhead *,
+        .shorts-lockup-view-model-v2__metadata, .shorts-lockup-view-model-v2__metadata *, #metadata-line, #metadata-line *) {
+    color: var(--yt15-muted) !important;
+    font: 400 11px/15px var(--yt15-font) !important;
+  }
+  & :is(a[href*="/shorts/"], .shortsLockupViewModelHostThumbnail,
+        .shortsLockupViewModelHostThumbnailContainer, .shorts-lockup-view-model-v2__thumbnail, yt-image, img) {
+    border-radius: 0 !important;
+  }
+  & :is(#header, #menu, .shortsLockupViewModelHostOutsideMetadata, .shortsLockupViewModelHostMenu,
+         .shorts-lockup-view-model-v2__menu, .ytShelfHeaderLayoutHost) button :is(svg, svg path:not([fill="none"])) {
+    color: var(--yt15-muted) !important;
+    fill: currentColor !important;
+  }
+}
+html[data-yt15="on"] ytd-browse[page-subtype="home"] ytd-rich-shelf-renderer :is(
+  ytm-shorts-lockup-view-model, yt-shorts-lockup-view-model, [class*="shortsLockupViewModelHost"],
+  [class*="shorts-lockup-view-model"]
+) {
+  & :is([class*="Thumbnail"], [class*="thumbnail"], .ytCoreImageHost, .yt-core-image) {
+    border-radius: 0 !important;
+  }
+  & :is(h3,h3 *,[class*="MetadataTitle"],[class*="MetadataTitle"] *,[class*="metadata-title"],[class*="metadata-title"] *) {
+    color: var(--yt15-blue) !important;
+    font: 500 13px/16px var(--yt15-font) !important;
+    letter-spacing: normal !important;
+  }
+  & :is([class*="MetadataSubhead"], [class*="MetadataSubhead"] *, [class*="metadata-subhead"], [class*="metadata-subhead"] *) {
+    color: var(--yt15-muted) !important;
+    font: 400 11px/15px var(--yt15-font) !important;
+  }
+  & button :is(svg,svg path:not([fill="none"])) {
+    color: var(--yt15-muted) !important;
+    fill: currentColor !important;
+  }
+}

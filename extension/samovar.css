@@ -1,0 +1,260 @@
+/* Home masthead. Only the original topic strip stays pinned on scroll. */
+html[data-yt15="on"] #tube2015-samovar + :is(#header, ytd-feed-filter-chip-bar-renderer, yt-chip-cloud-renderer) {
+  position: sticky !important;
+  top: var(--ytd-masthead-height, 56px) !important;
+  z-index: 1000 !important;
+  width: 100% !important;
+  box-sizing: border-box !important;
+}
+html[data-yt15="on"] #tube2015-samovar + #header ytd-feed-filter-chip-bar-renderer,
+html[data-yt15="on"] #tube2015-samovar + :is(#header, ytd-feed-filter-chip-bar-renderer) #chips-wrapper {
+  position: relative !important;
+  inset: auto !important;
+  width: 100% !important;
+  transform: none !important;
+}
+
+html[data-yt15="on"] #tube2015-samovar {
+  --samovar-left: #103a5d;
+  --samovar-right: #061933;
+  --samovar-light: #165c94;
+  container-type: inline-size;
+  position: relative;
+  display: block;
+  overflow: hidden;
+  isolation: isolate;
+  flex: none;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 100%;
+  margin: 0 auto;
+  background:
+    radial-gradient(ellipse 49% 220% at 85% 150%, #1785ad70, transparent 74%),
+    linear-gradient(110deg, var(--samovar-left), var(--samovar-right) 75%);
+  background-color: var(--samovar-left);
+  color: #fff;
+  font: 14px/1.2 var(--yt15-font);
+  text-align: left;
+}
+html[data-yt15="on"][data-yt15-mode="dark"] #tube2015-samovar {
+  --samovar-left: #0b253b;
+  --samovar-right: #021127;
+  --samovar-light: #12516b;
+}
+#tube2015-samovar .tube2015-panel {
+  --art-width: clamp(232px, 27cqi, 356px);
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--art-width) 1fr auto;
+  gap: clamp(12px, 2cqi, 38px);
+  align-items: center;
+  width: min(100%, 1440px);
+  min-height: clamp(148px, 14cqi, 182px);
+  margin-inline: auto;
+  box-sizing: border-box;
+  padding-inline: clamp(6px, 2cqi, 46px);
+}
+#tube2015-samovar .tube2015-panel::before,
+#tube2015-samovar .tube2015-panel::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  z-index: -1;
+}
+#tube2015-samovar .tube2015-panel::before {
+  height: 600px;
+  width: 740px;
+  left: calc(clamp(6px, 2cqi, 46px) + var(--art-width) * .395 - 370px);
+  background:
+    repeating-radial-gradient(circle, #a4f1ff30 0 1px, transparent 1px 30px),
+    radial-gradient(ellipse, #3398bc 0%, var(--samovar-light) 23%, transparent 67%);
+  mask-image: radial-gradient(ellipse, #000 16%, transparent 69%);
+}
+#tube2015-samovar .tube2015-panel::after {
+  top: 1%;
+  left: 56%;
+  width: 1320px;
+  height: 290px;
+  opacity: .42;
+  background: repeating-radial-gradient(ellipse closest-side, #77c9df70 0 1px, transparent 2px 24px);
+  mask-image: radial-gradient(ellipse closest-side, transparent 14%, #000 66%, transparent);
+  transform: rotate(-13deg);
+}
+#tube2015-samovar .tube2015-art {
+  align-self: end;
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 496/253;
+  pointer-events: none;
+}
+#tube2015-samovar .tube2015-copy { min-width: 0; padding-block: 18px; }
+#tube2015-samovar .tube2015-headline {
+  color: #f7fcff;
+  font: 700 clamp(19px, 2.05cqi, 30px)/1.16 var(--yt15-font);
+  letter-spacing: -.02em;
+}
+#tube2015-samovar .tube2015-brand { color: #97e4ff; white-space: nowrap; }
+#tube2015-samovar .tube2015-whitelist { display: inline-block; }
+#tube2015-samovar .tube2015-benefit {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 18px;
+  margin-block: 8px;
+  color: #fff;
+}
+#tube2015-samovar .tube2015-triple {
+  font: bold clamp(29px, 3.4cqi, 49px)/1.08 var(--yt15-font);
+  letter-spacing: -.035em;
+}
+#tube2015-samovar .tube2015-ips {
+  color: #92e0ff;
+  border-left: 1px solid #98d3ff78;
+  padding-left: 18px;
+  font: bold clamp(15px, 1.45cqi, 21px)/1.28 var(--yt15-font);
+}
+#tube2015-samovar .tube2015-limit { max-width: 660px; }
+#tube2015-samovar .tube2015-copy > .tube2015-offer,
+#tube2015-samovar .tube2015-question {
+  color: #deeefa;
+  font: 500 clamp(14px, 1.27cqi, 18px)/1.4 var(--yt15-font);
+  text-wrap: balance;
+}
+#tube2015-samovar .tube2015-offer { color: white; }
+#tube2015-samovar .tube2015-cap { display: inline-block; }
+#tube2015-samovar .tube2015-question {
+  list-style: none;
+  width: fit-content;
+  cursor: pointer;
+}
+#tube2015-samovar .tube2015-question::-webkit-details-marker { display: none; }
+#tube2015-samovar .tube2015-cap::after {
+  content: "";
+  display: inline-block;
+  width: .36em;
+  height: .36em;
+  margin: 0 3px .2em .56em;
+  border: solid currentColor;
+  border-width: 0 1.7px 1.7px 0;
+  transform: rotate(45deg);
+}
+#tube2015-samovar details[open] .tube2015-cap::after { transform: rotate(225deg); margin-bottom: 0; }
+#tube2015-samovar .tube2015-gb { color: #ffd682; font-size: 1.06em; white-space: nowrap; }
+#tube2015-samovar .tube2015-explain { margin-top: 6px; font: normal 14px/1.4 var(--yt15-font); color: #deeeff; }
+#tube2015-samovar .tube2015-action { display: grid; justify-items: center; gap: 12px; }
+#tube2015-samovar .tube2015-channel {
+  color: #c3ebff !important;
+  font: 500 clamp(13px, 1.16cqi, 16px)/1.3 var(--yt15-font);
+  text-decoration: none !important;
+}
+#tube2015-samovar .tube2015-channel::after { content: " ↗"; }
+#tube2015-samovar .tube2015-channel:hover, #tube2015-samovar .tube2015-question:hover { text-decoration: underline !important; }
+#tube2015-samovar .tube2015-telegram {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  padding: 0 clamp(9px, 1.15cqi, 18px);
+  min-height: 46px;
+  box-sizing: border-box;
+  border-radius: 5px;
+  background: linear-gradient(#fff, #e7f6ff);
+  box-shadow: 0 2px 6px #01152866;
+  color: #08446d !important;
+  font: bold clamp(13px, 1.18cqi, 16px)/1.2 var(--yt15-font);
+  text-decoration: none !important;
+  white-space: nowrap;
+}
+#tube2015-samovar .tube2015-telegram svg {
+  width: 21px;
+  height: 21px;
+  fill: #1287bd;
+}
+#tube2015-samovar .tube2015-telegram:hover { background: #fff; color: #006b9f !important; }
+#tube2015-samovar .tube2015-telegram:active { background: #d6edff; }
+#tube2015-samovar :is(a, summary):focus-visible { outline: 2px solid #ffce77; outline-offset: 3px; }
+@container (max-width: 980px) {
+  #tube2015-samovar .tube2015-panel { padding-inline: 0 18px; --art-width: 25cqi; gap: 9px; }
+  #tube2015-samovar .tube2015-benefit { gap: 6px 10px; }
+  #tube2015-samovar .tube2015-ips { padding-left: 10px; }
+  #tube2015-samovar .tube2015-headline { font-size: 1.99cqi; }
+}
+@container (max-width: 799px) {
+  #tube2015-samovar .tube2015-panel {
+    grid-template-columns: 28% 1fr;
+    gap: 0 2cqi;
+    padding: 16px 14px 0 0;
+  }
+  #tube2015-samovar .tube2015-copy { padding: 0; }
+  #tube2015-samovar .tube2015-art { grid-row: span 2; }
+  #tube2015-samovar .tube2015-headline { font-size: clamp(16px, 2.84cqi, 22px); }
+  #tube2015-samovar .tube2015-benefit { align-items: baseline; }
+  #tube2015-samovar .tube2015-ips { padding: 0; border: none; }
+  #tube2015-samovar .tube2015-action { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; padding: 10px 0 14px; }
+  #tube2015-samovar .tube2015-telegram { min-height: 34px; font-size: 13px; }
+}
+@container (max-width: 530px) {
+  #tube2015-samovar .tube2015-panel { display: flex; flex-direction: column; text-align: center; padding: 16px 10px 0; }
+  #tube2015-samovar .tube2015-copy { padding-inline: 14px; }
+  #tube2015-samovar .tube2015-art { order: 3; align-self: center; width: 178px; }
+  #tube2015-samovar .tube2015-action, #tube2015-samovar .tube2015-benefit { justify-content: center; }
+  #tube2015-samovar .tube2015-action { gap: 8px 14px; padding: 12px 0 0; flex-direction: column; }
+  #tube2015-samovar .tube2015-question { margin-inline: auto; }
+}
+
+/* Static fallback and 60 Hz canvas occupy the same, reserved space. */
+#tube2015-samovar .tube2015-art { position: relative; aspect-ratio: 560/286; }
+#tube2015-samovar .tube2015-art :is(img,canvas) {
+  display: block;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+#tube2015-samovar[data-intro] .tube2015-still { visibility: hidden; }
+#tube2015-samovar .tube2015-flight {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 19px;
+  height: 19px;
+  fill: #e8fcff;
+  filter: drop-shadow(0 0 4px #43d2ff);
+  pointer-events: none;
+  will-change: transform;
+}
+@keyframes tube2015-land {
+  0%,100% { transform: scale(1); box-shadow: 0 2px 6px #01152866, 0 0 0 0 #78dbff00; }
+  34% { transform: scale(1.055); box-shadow: 0 2px 8px #01152866, 0 0 0 4px #78dbff70; }
+  75% { transform: scale(.994); box-shadow: 0 2px 6px #01152866, 0 0 0 9px #78dbff00; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  #tube2015-samovar[data-landed] .tube2015-telegram:not(:hover,:focus-visible) {
+    animation: tube2015-land .45s ease-out;
+  }
+}
+
+/* While scrolling, YouTube slides the inner strip up independently. Keep it
+   on the sticky header's baseline so there is no empty dark placeholder. */
+html[data-yt15="on"] ytd-browse[page-subtype="home"] #tube2015-samovar + #header,
+html[data-yt15="on"] ytd-browse[page-subtype="home"] #tube2015-samovar + #header
+  :is(ytd-feed-filter-chip-bar-renderer, #chips-wrapper) {
+  background: var(--yt15-panel) !important;
+  transform: none !important;
+  translate: none !important;
+  opacity: 1 !important;
+  transition: none !important;
+}
+
+/* The native glass layer sits outside #header and can be taller than
+   the masthead. Its overflow was covering the sticky filters in Safari. */
+html[data-yt15="on"] ytd-app:has(ytd-browse[page-subtype="home"]:not([hidden])) #frosted-glass {
+  height: var(--ytd-masthead-height, 56px) !important;
+  max-height: var(--ytd-masthead-height, 56px) !important;
+  background: transparent !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  box-shadow: none !important;
+  pointer-events: none !important;
+}

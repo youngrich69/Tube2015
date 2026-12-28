@@ -1,0 +1,676 @@
+/* Tube2015. No [dark] or player attributes are removed. YouTube remains in
+   charge of focus, playback, navigation, and the account setting. */
+html[data-yt15="on"] {
+  --yt15-bg: #f1f1f1;
+  --yt15-panel: #fff;
+  --yt15-text: #222;
+  --yt15-muted: #666;
+  --yt15-border: #ccc;
+  --yt15-hover: #f8f8f8;
+  --yt15-line: #e2e2e2;
+  --yt15-blue: #167ac6;
+  --yt15-red: #cc181e;
+  /* The two December widths: five or six 206px slots + 13px on each side.
+     Measure the space beside the actual drawer, not the whole window. */
+  --yt15-home-limit: clamp(1056px, 100% - 154px, 1262px);
+  @supports (width: round(down, 100%, 1px)) {
+    --yt15-home-limit: clamp(1056px, 26px + round(down, 100% - 54px, 206px), 1262px);
+  }
+  /* YouTube desktop after the May 2015 font change. Use packaged Roboto with the site's family as fallback. */
+  --yt15-font: Tube2015Roboto, Roboto, Arial, sans-serif;
+  background-color: var(--yt15-bg) !important;
+  color-scheme: light !important;
+}
+
+html[data-yt15="on"] :is(body, ytd-app, ytd-masthead, ytd-guide-renderer, ytd-popup-container, ytd-searchbox, yt-searchbox) {
+  --yt-spec-base-background: #fff !important;
+  --yt-spec-raised-background: #fff !important;
+  --yt-spec-menu-background: #fff !important;
+  --yt-spec-inverted-background: #0f0f0f !important;
+  --yt-spec-text-primary: #222 !important;
+  --yt-spec-text-secondary: #666 !important;
+  --yt-spec-text-disabled: #888 !important;
+  --yt-spec-text-primary-inverse: #fff !important;
+  --yt-spec-icon-active: #333 !important;
+  --yt-spec-icon-inactive: #606060 !important;
+  --yt-spec-icon-disabled: #909090 !important;
+  --yt-spec-icon-active-other: #333 !important;
+  --yt-spec-icon-inactive-other: #666 !important;
+  --yt-spec-brand-background-solid: #fff !important;
+  --yt-spec-brand-background-primary: #fff !important;
+  --yt-spec-brand-background-secondary: #f6f6f6 !important;
+  --yt-spec-general-background-a: #f1f1f1 !important;
+  --yt-spec-general-background-b: #fff !important;
+  --yt-spec-general-background-c: #eee !important;
+  --yt-spec-badge-chip-background: #eee !important;
+  --yt-spec-outline: #d3d3d3 !important;
+  --yt-spec-10-percent-layer: rgba(0,0,0,.10) !important;
+  --yt-spec-additive-background: rgba(0,0,0,.05) !important;
+  --yt-spec-button-chip-background-hover: #e5e5e5 !important;
+  --yt-spec-touch-response: #000 !important;
+  --yt-spec-suggested-action: #def1ff !important;
+  --yt-spec-call-to-action: var(--yt15-blue) !important;
+  --yt-spec-themed-blue: var(--yt15-blue) !important;
+  --yt-spec-themed-overlay-background: rgba(0,0,0,.8) !important;
+  --yt-spec-static-brand-red: var(--yt15-red) !important;
+  --yt-endpoint-color: var(--yt15-blue) !important;
+  --yt-endpoint-hover-color: #12639f !important;
+  --yt-spec-wordmark-text: #222 !important;
+  --yt-spec-brand-icon-inactive: #666 !important;
+  --yt-spec-brand-icon-active: #222 !important;
+  --ytd-searchbox-background: #fff !important;
+  --ytd-searchbox-text-color: #222 !important;
+  --ytd-searchbox-legacy-border-color: #ccc !important;
+  --ytd-searchbox-legacy-button-color: #f8f8f8 !important;
+  --ytd-searchbox-legacy-button-icon-color: #555 !important;
+  --yt-spec-searchbox-background: #fff !important;
+  --yt-spec-searchbox-text-color: #222 !important;
+  --paper-dialog-background-color: #fff !important;
+  --paper-listbox-background-color: #fff !important;
+  --primary-text-color: #222 !important;
+  --secondary-text-color: #666 !important;
+  --primary-background-color: #fff !important;
+}
+html[data-yt15="on"] :is(body, ytd-app, ytd-page-manager) {
+  color: #222 !important;
+  background-color: var(--yt15-bg) !important;
+}
+html[data-yt15="on"] :is(ytd-masthead, ytd-guide-renderer, ytd-mini-guide-renderer,
+    ytd-browse, ytd-search, ytd-watch-metadata, ytd-comments, ytd-popup-container) {
+  font-family: var(--yt15-font) !important;
+}
+html[data-yt15="on"] :is(ytd-masthead, ytd-masthead #background, #masthead-container.ytd-app,
+    #guide-content.ytd-app, ytd-mini-guide-renderer, ytd-guide-renderer) {
+  background: #fff !important;
+  color: #333 !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+html[data-yt15="on"] ytd-masthead {
+  box-shadow: inset 0 -1px #d5d5d5, 0 1px 2px rgb(0 0 0 / 5%) !important;
+}
+html[data-yt15="on"] ytd-masthead #container.ytd-masthead {
+  padding-inline: clamp(4px, 1.2vw, 20px) !important;
+}
+html[data-yt15="on"] ytd-masthead #guide-button {
+  color: #666 !important;
+}
+html[data-yt15="on"] ytd-masthead #guide-button:hover { color: var(--yt15-red) !important; }
+
+/* Old condensed wordmark, painted over the icon only. The original homepage
+   anchor, localized label, focus ring and country code remain in place. */
+html[data-yt15="on"] ytd-topbar-logo-renderer #logo-icon {
+  position: relative !important;
+  box-sizing: border-box !important;
+  display: block !important;
+  flex: 0 0 72px !important;
+  width: 72px !important;
+  height: 34px !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  color: #222 !important;
+}
+html[data-yt15="on"] ytd-topbar-logo-renderer #logo-icon > * {
+  opacity: 0 !important;
+}
+html[data-yt15="on"] ytd-topbar-logo-renderer #logo-icon::before,
+html[data-yt15="on"] ytd-topbar-logo-renderer #logo-icon::after {
+  display: block !important;
+  position: absolute !important;
+  top: 50% !important;
+  pointer-events: none !important;
+  font: bold 25px/30px "Arial Narrow", "Helvetica Neue", Arial, sans-serif !important;
+  letter-spacing: -1.4px !important;
+  text-align: center !important;
+  transform: translateY(-50%) scaleX(.8);
+  direction: ltr !important;
+}
+html[data-yt15="on"] ytd-topbar-logo-renderer #logo-icon::before {
+  content: "You" / "";
+  left: -5px;
+  width: 38px;
+  color: #202020;
+}
+html[data-yt15="on"] ytd-topbar-logo-renderer #logo-icon::after {
+  content: "Tube" / "";
+  left: 25px;
+  width: 50px;
+  color: #fff;
+  background: linear-gradient(#e62d27, #bf171d 82%);
+  border-radius: 18% / 16%;
+  text-shadow: 0 -1px #831315;
+  box-shadow: inset 0 -1px #aa1015;
+}
+html[data-yt15="on"] ytd-topbar-logo-renderer #country-code {
+  font: 10px/1 var(--yt15-font) !important;
+  color: #777 !important;
+}
+/* Place the actual account region against the painted wordmark. The site
+   can put the label inside the anchor or immediately after it. */
+html[data-yt15="on"] ytd-topbar-logo-renderer:has(#logo-icon):not([hidden]),
+html[data-yt15="on"] ytd-topbar-logo-renderer #logo:has(#logo-icon):not([hidden]) {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 0 !important;
+  padding-inline: 0 !important;
+  margin-inline: 0 !important;
+  width: auto !important;
+  min-width: 0 !important;
+}
+html[data-yt15="on"] ytd-topbar-logo-renderer #logo:has(#logo-icon) {
+  min-height: 44px !important;
+  box-sizing: border-box !important;
+  padding-block: 0 !important;
+}
+html[data-yt15="on"] ytd-topbar-logo-renderer:has(#logo-icon) #country-code {
+  position: relative !important;
+  inset: -10px auto auto !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  align-self: center !important;
+  transform: none !important;
+  flex: none !important;
+  white-space: nowrap !important;
+}
+
+/* Search. Leave compact/mobile search and the microphone's own events alone. */
+@media (min-width: 800px) {
+  html[data-yt15="on"] ytd-masthead #center.ytd-masthead {
+    flex: 1 1 auto !important;
+    max-width: 735px !important;
+    margin-inline: clamp(14px, 3vw, 48px) auto !important;
+  }
+  html[data-yt15="on"] ytd-masthead :is(
+    yt-searchbox, ytd-searchbox, yt-searchbox form, ytd-searchbox #search-form,
+    yt-searchbox .ytSearchboxComponentSearchForm,
+    yt-searchbox .yt-searchbox-component__search-form, yt-searchbox .yt-searchbox-component-wiz__search-form
+  ) {
+    margin-inline-start: 0 !important;
+    padding-inline-start: 0 !important;
+  }
+}
+html[data-yt15="on"] ytd-masthead :is(
+  ytd-searchbox #container, yt-searchbox .ytSearchboxComponentInputBox,
+  yt-searchbox .yt-searchbox-component__input-box, yt-searchbox .ytSearchboxComponentInputBoxDark,
+  yt-searchbox .ytSearchboxComponentInputBoxHasValue, yt-searchbox .yt-searchbox-component-wiz__input-box
+) {
+  box-sizing: border-box !important;
+  background: #fff !important;
+  color: #222 !important;
+  border: 1px solid #ccc !important;
+  border-top-color: #b9b9b9 !important;
+  margin-inline-start: 0 !important;
+  border-radius: 1px 0 0 1px !important;
+  height: 31px !important;
+  padding-inline: 7px !important;
+  padding-block: 0 !important;
+  align-items: center !important;
+  box-shadow: inset 0 1px 2px rgb(0 0 0 / 10%) !important;
+}
+html[data-yt15="on"] ytd-masthead :is(ytd-searchbox #container, yt-searchbox [class*="InputBox"],
+    yt-searchbox [class*="__input-box"]):focus-within {
+  border-color: #1c62b9 !important;
+  box-shadow: inset 0 1px 2px rgb(0 0 0 / 18%) !important;
+}
+html[data-yt15="on"] ytd-masthead :is(ytd-searchbox, yt-searchbox) input {
+  font: 16px/24px var(--yt15-font) !important;
+  color: #222 !important;
+  caret-color: #111 !important;
+  background: transparent !important;
+}
+html[data-yt15="on"] ytd-masthead :is(ytd-searchbox, yt-searchbox) input::placeholder { color: #888 !important; }
+html[data-yt15="on"] ytd-masthead :is(#search-icon-legacy, .ytSearchboxComponentSearchButton,
+    .yt-searchbox-component__search-button, .yt-searchbox-component-wiz__search-button) {
+  box-sizing: border-box !important;
+  height: 31px !important;
+  width: clamp(42px, 6vw, 66px) !important;
+  border-radius: 0 2px 2px 0 !important;
+  border: 1px solid #ccc !important;
+  background: linear-gradient(#fcfcfc, #f0f0f0) !important;
+  color: #555 !important;
+}
+html[data-yt15="on"] ytd-masthead :is(#search-icon-legacy, .ytSearchboxComponentSearchButton,
+    .yt-searchbox-component__search-button, .yt-searchbox-component-wiz__search-button):hover {
+  border-color: #aaa !important;
+  background: #eee !important;
+  color: #222 !important;
+}
+html[data-yt15="on"] :is(yt-searchbox .ytSearchboxComponentSuggestionsContainer,
+    .sbdd_b, ytd-searchbox #suggestion-container) {
+  border: 1px solid #ccc !important;
+  border-radius: 0 !important;
+  background: #fff !important;
+  box-shadow: 0 2px 4px rgb(0 0 0 / 18%) !important;
+  color: #222 !important;
+}
+html[data-yt15="on"] ytd-masthead #end :is(.yt-spec-button-shape-next--tonal, .yt-spec-button-shape-next--outline,
+    .ytSpecButtonShapeNextTonal, .ytSpecButtonShapeNextOutline):not([aria-pressed="true"]) {
+  border-radius: 2px !important;
+  border: 1px solid #d3d3d3 !important;
+  font: 500 12px/16px var(--yt15-font) !important;
+  height: 30px !important;
+}
+html[data-yt15="on"] ytd-masthead #end :is(.yt-spec-button-shape-next--tonal, .ytSpecButtonShapeNextTonal) {
+  background: linear-gradient(#fff, #f1f1f1) !important;
+  color: #444 !important;
+}
+html[data-yt15="on"] ytd-masthead #end :is(.yt-spec-button-shape-next--outline, .ytSpecButtonShapeNextOutline) {
+  background: #167ac6 !important;
+  color: #fff !important;
+  border-color: #167ac6 !important;
+}
+
+/* The guide follows YouTube's native compact/expanded breakpoints. */
+html[data-yt15="on"] #guide-content.ytd-app {
+  box-shadow: inset -1px 0 var(--yt15-line) !important;
+}
+html[data-yt15="on"] ytd-guide-section-renderer {
+  padding: 11px 14px !important;
+  border-color: var(--yt15-line) !important;
+}
+html[data-yt15="on"] ytd-guide-section-renderer :is(#guide-section-title, h3, #title) {
+  font: 500 11px/18px var(--yt15-font) !important;
+  color: var(--yt15-red) !important;
+  letter-spacing: 0 !important;
+  text-transform: uppercase !important;
+}
+html[data-yt15="on"] ytd-guide-entry-renderer :is(#endpoint, tp-yt-paper-item) {
+  min-height: 29px !important;
+  height: auto !important;
+  border-radius: 0 !important;
+  color: #333 !important;
+}
+html[data-yt15="on"] ytd-guide-entry-renderer tp-yt-paper-item {
+  padding: 0 8px !important;
+}
+html[data-yt15="on"] ytd-guide-entry-renderer :is(.title, yt-formatted-string, #label) {
+  font: 13px/18px var(--yt15-font) !important;
+  color: inherit !important;
+}
+html[data-yt15="on"] ytd-guide-entry-renderer :is(yt-icon, yt-img-shadow, #img) {
+  width: 18px !important;
+  height: 18px !important;
+  border-radius: 0 !important;
+}
+html[data-yt15="on"] ytd-guide-entry-renderer :is(yt-icon, yt-img-shadow) {
+  margin-inline-end: 10px !important;
+}
+html[data-yt15="on"] ytd-guide-entry-renderer:hover :is(#endpoint, tp-yt-paper-item) {
+  background-color: #444 !important;
+  color: white !important;
+}
+html[data-yt15="on"] ytd-guide-entry-renderer:is([active], [selected], :has(#endpoint[aria-current="page"])) :is(#endpoint, tp-yt-paper-item),
+html[data-yt15="on"] ytd-mini-guide-entry-renderer[is-active] #endpoint {
+  background-color: var(--yt15-red) !important;
+  color: white !important;
+  border-radius: 0 !important;
+}
+html[data-yt15="on"] ytd-guide-entry-renderer:is(:hover, [active], [selected], :has(#endpoint[aria-current="page"])) :is(yt-icon, .title) {
+  color: white !important;
+}
+html[data-yt15="on"] ytd-guide-entry-renderer:is([active], [selected], :has(#endpoint[aria-current="page"])) .title {
+  font-weight: 500 !important;
+}
+html[data-yt15="on"] ytd-mini-guide-entry-renderer #endpoint { border-radius: 0 !important; }
+html[data-yt15="on"] ytd-guide-renderer #footer :is(a, #copyright) {
+  font: 12px/17px var(--yt15-font) !important;
+  color: #666 !important;
+}
+html[data-yt15="on"] :is(ytd-multi-page-menu-renderer, ytd-menu-popup-renderer, tp-yt-paper-listbox) {
+  border-radius: 2px !important;
+  background-color: #fff !important;
+  color: #222 !important;
+  font-family: var(--yt15-font) !important;
+}
+
+/* New YouTube builds paint these glyphs in near-white when the underlying
+   account uses dark mode. Limit the override to monochrome navigation icons.
+   Never recolor the player, thumbnail overlays, channel art, badges or menus
+   over moving video. */
+html[data-yt15="on"] :is(
+    ytd-masthead #guide-button, ytd-masthead #voice-search-button,
+    ytd-masthead #buttons ytd-notification-topbar-button-renderer,
+    ytd-masthead #buttons ytd-topbar-menu-button-renderer,
+    ytd-masthead yt-searchbox, ytd-guide-entry-renderer, ytd-guide-collapsible-section-entry-renderer,
+    ytd-mini-guide-entry-renderer,
+    ytd-rich-grid-media #details #menu,
+    :is(ytd-browse,ytd-search,#related) yt-lockup-metadata-view-model button,
+    :is(ytd-browse,ytd-search,#related) :is(.ytLockupMetadataViewModelMenuButton,.yt-lockup-metadata-view-model__menu-button),
+    ytd-video-renderer #menu, ytd-compact-video-renderer #menu,
+    ytd-comments #action-buttons, ytd-comments #action-menu, ytd-comments-header-renderer #sort-menu,
+    ytd-watch-metadata #actions button:not([aria-pressed="true"],[class*="filled"],[class*="Filled"])
+) {
+  --yt15-glyph: #555;
+}
+html[data-yt15="on"] :is(ytd-guide-entry-renderer:is(:hover, [active], [selected], :has(#endpoint[aria-current="page"])),
+    ytd-mini-guide-entry-renderer[is-active]) { --yt15-glyph: white; }
+html[data-yt15="on"] :is(ytd-masthead #guide-button, ytd-masthead #voice-search-button,
+    ytd-masthead #buttons ytd-notification-topbar-button-renderer, ytd-masthead #buttons ytd-topbar-menu-button-renderer,
+    ytd-masthead yt-searchbox, ytd-guide-renderer, ytd-mini-guide-renderer,
+    ytd-rich-grid-media #details #menu, yt-lockup-metadata-view-model button,
+    .ytLockupMetadataViewModelMenuButton, .yt-lockup-metadata-view-model__menu-button,
+    ytd-video-renderer #menu, ytd-compact-video-renderer #menu,
+    ytd-comments #action-buttons, ytd-comments #action-menu, ytd-comments-header-renderer #sort-menu,
+    ytd-watch-metadata #actions button:not([aria-pressed="true"],[class*="filled"],[class*="Filled"])
+) :is(yt-icon, svg, svg path:not([fill="none"])) {
+  color: var(--yt15-glyph, #555) !important;
+  fill: currentColor !important;
+}
+html[data-yt15="on"] :is(ytd-guide-entry-renderer, ytd-guide-collapsible-section-entry-renderer) :is(#endpoint, tp-yt-paper-item) {
+  border-radius: 0 !important;
+}
+html[data-yt15="on"] :is(ytd-masthead #voice-search-button, ytd-masthead #guide-button) button {
+  background: transparent !important;
+  color: #555 !important;
+}
+html[data-yt15="on"] ytd-masthead #avatar-btn :is(yt-img-shadow,img) {
+  border-radius: 2px !important;
+}
+html[data-yt15="on"] ytd-masthead yt-searchbox :is([role="listbox"], [role="option"], [role="option"] *) {
+  color: #222 !important;
+  font-family: var(--yt15-font) !important;
+}
+html[data-yt15="on"] ytd-masthead yt-searchbox :is([role="listbox"],[role="option"]) {
+  border-radius: 0 !important;
+  background: white !important;
+}
+html[data-yt15="on"] ytd-masthead yt-searchbox [role="option"]:is(:hover,[aria-selected=true]) {
+  background: #eee !important;
+  box-shadow: inset 3px 0 var(--yt15-red) !important;
+}
+
+/* Filter chips now have their own nested button renderer. */
+html[data-yt15="on"] :is(ytd-browse, ytd-search, #related) :is(
+    yt-chip-cloud-chip-renderer, yt-chip-cloud-chip-renderer *,
+    yt-chip-cloud-renderer #chips button, yt-chip-cloud-renderer #chips button *,
+    ytd-feed-filter-chip-bar-renderer #chips > *, ytd-feed-filter-chip-bar-renderer #chips > * *
+) {
+  color: #444 !important;
+  background: transparent !important;
+  border-radius: 0 !important;
+  font: 400 13px/18px var(--yt15-font) !important;
+}
+html[data-yt15="on"] :is(ytd-browse, ytd-search, #related) :is(
+    yt-chip-cloud-chip-renderer:hover, yt-chip-cloud-chip-renderer[selected],
+    yt-chip-cloud-chip-renderer:has([aria-selected="true"], [aria-pressed="true"]),
+    yt-chip-cloud-renderer #chips button[aria-pressed="true"]
+) {
+  box-shadow: inset 0 -3px var(--yt15-red) !important;
+}
+html[data-yt15="on"] :is(ytd-browse, ytd-search, #related) :is(
+    yt-chip-cloud-chip-renderer[selected], yt-chip-cloud-chip-renderer:has([aria-selected="true"], [aria-pressed="true"]),
+    yt-chip-cloud-renderer #chips button[aria-pressed="true"]
+) * {
+  color: #222 !important;
+  font-weight: 500 !important;
+}
+html[data-yt15="on"] :is(ytd-browse, ytd-search, #related) yt-chip-cloud-renderer :is(#left-arrow, #right-arrow) button {
+  background: #f7f7f7 !important;
+  border: 1px solid #ddd !important;
+  color: #444 !important;
+  border-radius: 2px !important;
+}
+html[data-yt15="on"] yt-chip-cloud-renderer :is(svg, svg path:not([fill="none"])) {
+  color: #555 !important;
+  fill: currentColor !important;
+}
+
+/* Home only. The outer strip and its placeholder must shrink together.
+   Keep the native scroller, controls, focus order and drag behaviour. */
+html[data-yt15="on"] ytd-browse[page-subtype="home"] {
+  --yt15-tabs-height: 38px;
+  --yt15-tab-ink: #555;
+  @media (any-pointer: coarse) { --yt15-tabs-height: 44px; }
+
+  & :is(ytd-rich-grid-renderer > #header:has(ytd-feed-filter-chip-bar-renderer),
+      ytd-feed-filter-chip-bar-renderer, #chips-wrapper, yt-chip-cloud-renderer, yt-chip-cloud-view-model) {
+    --ytd-feed-filter-chip-bar-height: var(--yt15-tabs-height) !important;
+    box-sizing: border-box !important;
+    height: var(--yt15-tabs-height) !important;
+    min-height: var(--yt15-tabs-height) !important;
+    padding-block: 0 !important;
+    margin-block: 0 !important;
+    background-color: var(--yt15-panel) !important;
+  }
+  & :is(#chips-wrapper, yt-chip-cloud-renderer, yt-chip-cloud-view-model) {
+    & :is(#chips, .ytChipCloudViewModelChips, .yt-chip-cloud-view-model__chips) {
+      height: var(--yt15-tabs-height) !important;
+      padding-block: 0 !important;
+      align-items: center !important;
+    }
+    & :is(yt-chip-cloud-chip-renderer, #chips > button, #chips > yt-chip-view-model,
+          .ytChipCloudViewModelChips > yt-chip-view-model, .yt-chip-cloud-view-model__chips > yt-chip-view-model) {
+      --yt15-tab-weight: 400;
+      --yt15-tab-color: var(--yt15-tab-ink);
+      --yt15-tab-line: transparent;
+      box-sizing: border-box !important;
+      height: var(--yt15-tabs-height) !important;
+      margin: 0 5px !important;
+      padding: 0 !important;
+      border: 0 !important;
+      align-items: center !important;
+      &:not([hidden]) { display: inline-flex !important; }
+      white-space: nowrap !important;
+      box-shadow: inset 0 -2px var(--yt15-tab-line) !important;
+      &:hover { --yt15-tab-line: var(--yt15-border); --yt15-tab-color: var(--yt15-text); }
+      &:is([selected], [aria-selected="true"], [aria-pressed="true"]),
+      &:has([aria-selected="true"], [aria-pressed="true"], .ytChipShapeSelected, .yt-chip-shape-wiz--selected) {
+        --yt15-tab-line: var(--yt15-red);
+        --yt15-tab-color: var(--yt15-text);
+        --yt15-tab-weight: 500;
+      }
+      &, & :is(#text, button, span, #chip-container, yt-formatted-string, .ytChipShapeHost, .yt-chip-shape-wiz) {
+        background: transparent !important;
+        color: var(--yt15-tab-color) !important;
+        font: var(--yt15-tab-weight) 12px/18px var(--yt15-font) !important;
+        letter-spacing: normal !important;
+        border-radius: 0 !important;
+      }
+      & :is(#chip-container, button, .ytChipShapeHost, .yt-chip-shape-wiz) {
+        box-sizing: border-box !important;
+        height: 100% !important;
+        margin-block: 0 !important;
+        padding: 0 !important;
+        box-shadow: none !important;
+        &:is(button) { padding-inline: 9px !important; }
+      }
+      &:is(button), &:not(:has(button)) {
+        padding-inline: 9px !important;
+      }
+      &:focus-visible, & :focus-visible {
+        outline: 2px solid var(--yt15-blue) !important;
+        outline-offset: -3px !important;
+      }
+    }
+  }
+}
+
+/* Home topic arrows. YouTube can still mark these as dark when the extension
+   uses light colours. The outer element carries the fade, the inner one
+   covers the scrolling chips. Leave both hit boxes and visibility untouched. */
+html[data-yt15="on"] ytd-browse[page-subtype="home"]
+  :is(ytd-feed-filter-chip-bar-renderer, yt-chip-cloud-renderer, yt-chip-cloud-view-model) {
+  --ytd-chip-cloud-background: var(--yt15-panel) !important;
+  --yt15-chip-fade: rgb(255 255 255 / 0%);
+}
+html[data-yt15="on"] ytd-browse[page-subtype="home"]
+  :is(ytd-feed-filter-chip-bar-renderer, yt-chip-cloud-renderer, yt-chip-cloud-view-model)
+  :is(#left-arrow, #right-arrow, .ytChipCloudViewModelLeftArrow, .ytChipCloudViewModelRightArrow,
+      .yt-chip-cloud-view-model__left-arrow, .yt-chip-cloud-view-model__right-arrow) {
+  height: var(--yt15-tabs-height) !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+html[data-yt15="on"] ytd-browse[page-subtype="home"]
+  :is(ytd-feed-filter-chip-bar-renderer, yt-chip-cloud-renderer, yt-chip-cloud-view-model)
+  :is(#left-arrow, .ytChipCloudViewModelLeftArrow, .yt-chip-cloud-view-model__left-arrow)::after {
+  background: linear-gradient(to right, var(--yt15-panel) 12%, var(--yt15-chip-fade)) !important;
+}
+html[data-yt15="on"] ytd-browse[page-subtype="home"]
+  :is(ytd-feed-filter-chip-bar-renderer, yt-chip-cloud-renderer, yt-chip-cloud-view-model)
+  :is(#right-arrow, .ytChipCloudViewModelRightArrow, .yt-chip-cloud-view-model__right-arrow)::before {
+  background: linear-gradient(to left, var(--yt15-panel) 12%, var(--yt15-chip-fade)) !important;
+}
+html[data-yt15="on"] ytd-browse[page-subtype="home"]
+  :is(ytd-feed-filter-chip-bar-renderer, yt-chip-cloud-renderer, yt-chip-cloud-view-model)
+  :is(#left-arrow-button, #right-arrow-button, .ytChipCloudViewModelLeftArrowButton,
+      .ytChipCloudViewModelRightArrowButton, .yt-chip-cloud-view-model__left-arrow-button,
+      .yt-chip-cloud-view-model__right-arrow-button,
+      :is(#left-arrow, #right-arrow, #left-arrow-button, #right-arrow-button,
+          .ytChipCloudViewModelLeftArrow, .ytChipCloudViewModelRightArrow,
+          .yt-chip-cloud-view-model__left-arrow, .yt-chip-cloud-view-model__right-arrow)
+        :is(ytd-button-renderer, yt-button-view-model, button-view-model)) {
+  background: var(--yt15-panel) !important;
+  box-shadow: none !important;
+}
+html[data-yt15="on"] ytd-browse[page-subtype="home"]
+  :is(ytd-feed-filter-chip-bar-renderer, yt-chip-cloud-renderer, yt-chip-cloud-view-model)
+  :is(#left-arrow, #right-arrow, #left-arrow-button, #right-arrow-button,
+      .ytChipCloudViewModelLeftArrow, .ytChipCloudViewModelRightArrow,
+      .yt-chip-cloud-view-model__left-arrow, .yt-chip-cloud-view-model__right-arrow)
+  :is(button, .ytSpecButtonShapeNextHost, .yt-spec-button-shape-next, .yt-spec-button-shape-next-wiz) {
+  background: var(--yt15-control, #f7f7f7) !important;
+  color: var(--yt15-text) !important;
+}
+
+/* White active glyphs over the red selected row and charcoal hover. */
+html[data-yt15="on"] ytd-guide-renderer ytd-guide-entry-renderer:is(:hover,[active],[selected],:has(#endpoint[aria-current="page"])),
+html[data-yt15="on"] ytd-mini-guide-renderer ytd-mini-guide-entry-renderer[is-active] {
+  --yt15-glyph: #fff !important;
+}
+html[data-yt15="on"] :is(ytd-browse, ytd-search) :is(
+  ytd-rich-shelf-renderer #header, .ytShelfHeaderLayoutHost, yt-shelf-header-layout, ytd-shelf-renderer #dismissible > #header
+) button :is(svg,svg path:not([fill="none"])) {
+  color: #555 !important;
+  fill: currentColor !important;
+}
+html[data-yt15="on"] :is(ytd-browse, ytd-search) :is(ytm-shorts-lockup-view-model-v2, ytm-shorts-lockup-view-model) :is(
+    yt-thumbnail-view-model, [class*="ThumbnailContainer"], img
+) { border-radius: 0 !important; }
+
+/* Give only button labels the same metrics as the themed button. */
+html[data-yt15="on"] :is(ytd-masthead #end, ytd-watch-metadata #actions,
+  ytd-watch-metadata #subscribe-button, ytd-comments) button :is(
+  .ytSpecButtonShapeNextButtonTextContent, .yt-spec-button-shape-next__button-text-content,
+  .yt-spec-button-shape-next-wiz__button-text-content
+) {
+  font: inherit !important;
+  letter-spacing: normal !important;
+}
+html[data-yt15="on"] :is(ytd-menu-popup-renderer, ytd-multi-page-menu-renderer) :is(
+  tp-yt-paper-item, yt-formatted-string, .yt-list-item-view-model__title, .ytListItemViewModelTitle
+) { font-family: var(--yt15-font) !important; }
+
+/* The 2015 header used a small Upload label and a thin grey bell. Retain the
+   site's localized Create label, counter, keyboard focus and button hit area. */
+html[data-yt15="on"] ytd-masthead #end :is(.yt-spec-button-shape-next--tonal,.ytSpecButtonShapeNextTonal):not([aria-pressed="true"]) {
+  height: 28px !important;
+  min-width: 60px !important;
+  padding-inline: 11px !important;
+  box-shadow: 0 1px 1px #0000000d !important;
+  font: 500 11px/16px var(--yt15-font) !important;
+}
+html[data-yt15="on"] ytd-masthead #end :is(.yt-spec-button-shape-next--tonal,.ytSpecButtonShapeNextTonal) :is(.yt-spec-button-shape-next__button-text-content,.ytSpecButtonShapeNextButtonTextContent) {
+  font: 500 11px/16px var(--yt15-font) !important;
+}
+@media (min-width: 900px) {
+  html[data-yt15="on"] ytd-masthead #end :is(.yt-spec-button-shape-next--tonal,.ytSpecButtonShapeNextTonal):has(:is(.yt-spec-button-shape-next__button-text-content,.ytSpecButtonShapeNextButtonTextContent):not(:empty)) :is(.yt-spec-button-shape-next__icon,.ytSpecButtonShapeNextIcon) {
+    display: none !important;
+  }
+}
+html[data-yt15="on"] ytd-masthead #end :is(.yt-spec-button-shape-next--tonal,.ytSpecButtonShapeNextTonal):hover {
+  border-color: #aaa !important;
+  filter: brightness(.96);
+}
+html[data-yt15="on"] ytd-masthead #buttons ytd-notification-topbar-button-renderer yt-icon {
+  width: 19px !important;
+  height: 19px !important;
+  position: relative !important;
+}
+/* The bell is drawn over the native glyph only, never the badge or its parent. */
+html[data-yt15="on"] ytd-masthead #buttons ytd-notification-topbar-button-renderer yt-icon::before {
+  content: "";
+  position: absolute;
+  inset: 0 1px;
+  background: var(--yt15-muted);
+  clip-path: polygon(evenodd,42% 9%,42% 0%,58% 0%,58% 9%,71% 14%,81% 22%,86% 35%,86% 68%,95% 78%,95% 84%,5% 84%,5% 78%,14% 68%,14% 35%,19% 22%,29% 14%,42% 9%,42% 19%,34% 22%,27% 29%,24% 37%,24% 69%,21% 75%,79% 75%,76% 69%,76% 37%,73% 29%,66% 22%,58% 19%,50% 18%,42% 19%);
+  pointer-events: none;
+}
+html[data-yt15="on"] ytd-masthead #buttons ytd-notification-topbar-button-renderer yt-icon::after {
+  content: "";
+  position: absolute;
+  inset: 89% 38% 0;
+  background: var(--yt15-muted);
+  border-radius: 0 0 4px 4px;
+  pointer-events: none;
+}
+html[data-yt15="on"] ytd-masthead #buttons ytd-notification-topbar-button-renderer yt-icon svg { opacity: 0 !important; }
+html[data-yt15="on"] ytd-masthead #buttons ytd-notification-topbar-button-renderer :is(.yt-spec-icon-badge-shape__badge,.ytSpecIconBadgeShapeBadge,.yt-spec-icon-badge-shape--type-notification .yt-badge-shape, #notification-count) {
+  background-color: #cc181e !important;
+  color: white !important;
+  border: 1px solid var(--yt15-panel) !important;
+  border-radius: 2px !important;
+  box-shadow: none !important;
+  font: 500 10px/13px var(--yt15-font) !important;
+  min-width: 14px !important;
+  height: 15px !important;
+  padding: 0 3px !important;
+  box-sizing: border-box !important;
+}
+html[data-yt15="on"] ytd-masthead #avatar-btn :is(yt-img-shadow,img) {
+  width: 27px !important;
+  height: 27px !important;
+  border-radius: 0 !important;
+}
+
+/* YouTube paints the bootstrap skeleton before Polymer creates the masthead.
+   Colour those placeholders immediately, without hiding any live content. */
+html[data-yt15="on"] :is(#masthead-skeleton,#masthead-skeleton-container) {
+  background-color: var(--yt15-panel) !important;
+  border-bottom-color: var(--yt15-line) !important;
+}
+html[data-yt15="on"] :is(#home-page-skeleton,#watch-page-skeleton) {
+  background-color: var(--yt15-bg) !important;
+}
+html[data-yt15="on"] :is(#home-page-skeleton,#watch-page-skeleton,#masthead-skeleton) :is(
+  .skeleton-bg-color,.skeleton-bg-color-secondary,.skeleton-light,.skeleton-dark,.thumbnail,.text-shell,.avatar
+) {
+  background-color: var(--yt15-line) !important;
+  border-radius: 0 !important;
+}
+html[data-yt15="on"] #home-page-skeleton .rich-grid-renderer-contents {
+  max-width: var(--yt15-home-limit) !important;
+  margin-inline: auto !important;
+}
+
+/* In the December capture the menu precedes the logo, and the search
+   field starts above the edge of the expanded guide. Keep native targets. */
+@media (min-width: 900px) {
+  html[data-yt15="on"] ytd-masthead #start:has(> ytd-topbar-logo-renderer) {
+    gap: 5px !important;
+    padding-inline-start: 0 !important;
+    & > #guide-button {
+      order: -1 !important;
+      margin-inline: 0 !important;
+      color: var(--yt15-muted) !important;
+    }
+    & > #guide-button :is(yt-icon,svg) {
+      width: 18px !important;
+      height: 18px !important;
+    }
+    & > #guide-button:hover :is(yt-icon,svg) { color: var(--yt15-red) !important; }
+  }
+}
+@media (min-width: 1150px) {
+  html[data-yt15="on"] ytd-masthead #container.ytd-masthead:has(#start > ytd-topbar-logo-renderer) {
+    column-gap: 0 !important;
+    & > #start {
+      flex: 0 0 calc(240px - clamp(4px, 1.2vw, 20px)) !important;
+      box-sizing: border-box !important;
+    }
+    & > #center.ytd-masthead {
+      margin-inline-start: 0 !important;
+      padding-inline-start: 0 !important;
+    }
+  }
+}

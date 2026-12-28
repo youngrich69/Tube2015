@@ -1,0 +1,582 @@
+// The userscript build inserts the same stylesheet bundle here. The Web
+// Extension instead lets the browser inject it at document_start.
+(() => {
+  "use strict";
+  if (window.self !== window.top || location.protocol !== "https:" ||
+      !["www.youtube.com", "youtube.com"].includes(location.host) ||
+      /^\/(embed|live_chat|live_chat_replay|iframe_api|player_api)(\/|$)/.test(location.pathname)) return;
+
+  const userCSS = null;
+  const storage = userCSS ? null : (globalThis.browser ?? globalThis.chrome).storage;
+  const key = "tube2015.theme.enabled";
+  const modeKey = "tube2015.theme.mode";
+  const id = "tube2015-switch";
+  let enabled = true, dark = false, canSave = true, revision = 0;
+  let host, power, palette, style, sheet, waiting, parentWatch;
+  let banner, bannerWatch, bannerTimer;
+
+  // One shared clock for the 3D pose, the paper plane and the button. No
+  // animated-image frame delays, page-wide observers or changes to the player.
+  function playIntro(ad, stage, panel, plane) {
+    const motion = window.matchMedia?.("(prefers-reduced-motion: no-preference)");
+    if (!motion?.matches || !window.requestAnimationFrame || !window.Image) return;
+    const canvas = document.createElement("canvas");
+    canvas.width = 480;
+    canvas.height = 246;
+    const ctx = canvas.getContext?.("2d");
+    if (!ctx) return;
+    const flyer = plane.cloneNode(true);
+    flyer.setAttribute("class", "tube2015-flight");
+    const frames = new Map();
+    let task, previous, last = -1, stopped = false, path;
+    let steady = 0, elapsed = -150, launched = false, landed = false;
+    const decoded = new Set();
+    const peek = document.createElement("img");
+    peek.src = tube2015SamovarArt.peek;
+    peek.alt = "";
+    peek.draggable = false;
+    stage.append(peek);
+    function finish() {
+      if (stopped) return;
+      stopped = true;
+      clearTimeout(timeout);
+      window.cancelAnimationFrame(task);
+      ad.removeAttribute("data-intro");
+      ad.removeAttribute("data-landed");
+      peek.remove();
+      canvas.remove();
+      flyer.remove();
+      frames.clear();
+      motion.removeEventListener?.("change", finish);
+      document.removeEventListener("visibilitychange", finish);
+    }
+    function preload(index) {
+      if (stopped || index >= tube2015SamovarArt.sheets.length || frames.has(index)) return;
+      const image = new window.Image();
+      image.src = tube2015SamovarArt.sheets[index];
+      frames.set(index, image);
+      return image.decode().then(() => decoded.add(index)).catch(finish);
+    }
+    function launch() {
+      // Measure just once, at release. Fly over the headline on wide layouts.
+      const box = panel.getBoundingClientRect();
+      if (box.width < 980) { path = false; return; }
+      const hand = stage.getBoundingClientRect(), target = plane.getBoundingClientRect();
+      path = { x: hand.left - box.left + hand.width * .81,
+               y: hand.top - box.top + hand.height * .584,
+               endX: target.left - box.left + target.width / 2,
+               endY: target.top - box.top + target.height / 2 };
+      panel.append(flyer);
+    }
+    function fly(t) {
+      if (t < 1440 || t > 2170) { if (path) flyer.remove(); return; }
+      if (path === undefined) launch();
+      if (!path) return;
+      const p = (t - 1440) / 730;
+      const ramp = n => Math.min(1, Math.max(0, n));
+      const ease = n => n * n * (3 - 2 * n);
+      const x = path.x + (path.endX - path.x) * ease(ramp((p - .09) / .91));
+      const y = 11 + (path.y - 11) * (1 - ease(ramp(p / .34))) +
+        (path.endY - 11) * ease(ramp((p - .69) / .31));
+      flyer.style.opacity = String(Math.min(1, p * 10, (1 - p) * 14));
+      flyer.style.transform = 'translate3d(' + x + 'px,' + y + 'px,0) translate(-50%,-50%) rotate(' +
+        (-34 + ease(ramp(p / .36)) * 65 + ease(ramp((p - .7) / .3)) * 42) + 'deg)';
+    }
+    function draw(now) {
+      if (stopped || !ad.isConnected || !motion.matches || document.hidden) return finish();
+      const delta = previous === undefined ? 0 : Math.max(0, now - previous);
+      previous = now;
+      // Wait through the burst of layout work on a cold YouTube tab.
+      // Keep the peeking pose and all copy readable while waiting.
+      if (!launched) {
+        steady = delta > 0 && delta <= 38 ? steady + 1 : 0;
+        if (steady < 3) {
+          task = window.requestAnimationFrame(draw);
+          return;
+        }
+        launched = true;
+        stage.append(canvas);
+        ad.setAttribute("data-intro", "");
+      }
+      // A long task must not teleport the character or release the plane
+      // early. Allow at most two 60 Hz poses per paint, including at 30 Hz.
+      const next = elapsed + Math.min(delta, 1000 / 30);
+      if (next >= 2600) return finish();
+      const f = next < 0 ? Math.round(8 * Math.sin(-next / 150 * Math.PI / 2)) :
+        Math.min(143, Math.round(next * .06));
+      const index = Math.floor(f / 12);
+      if (last !== f) {
+        const frame = frames.get(index);
+        if (!decoded.has(index) || !frame?.complete || !frame.naturalWidth) {
+          task = window.requestAnimationFrame(draw);
+          return;
+        }
+        ctx.clearRect(0, 0, 480, 246);
+        ctx.drawImage(frame, (f % 4) * 480, (Math.floor(f / 4) % 3) * 246,
+          480, 246, 0, 0, 480, 246);
+        if (last < 0) peek.remove();
+        last = f;
+        for (const key of frames.keys()) if (key < index) frames.delete(key);
+        preload(index + 2);
+      }
+      elapsed = next;
+      fly(elapsed);
+      if (elapsed >= 2120 && !landed) {
+        landed = true;
+        ad.setAttribute("data-landed", "");
+      }
+      task = window.requestAnimationFrame(draw);
+    }
+    if (typeof window.Image.prototype.decode !== "function" || document.hidden) return;
+    motion.addEventListener?.("change", finish);
+    document.addEventListener("visibilitychange", finish);
+    ad.setAttribute("data-intro", "loading");
+    const timeout = setTimeout(finish, 6500);
+    Promise.all([preload(0), preload(1), preload(2)]).then(() => {
+      if (!stopped) task = window.requestAnimationFrame(draw);
+    });
+  }
+
+  function makeBanner() {
+    function element(tag, name, text) {
+      const node = document.createElement(tag);
+      node.className = "tube2015-" + name;
+      if (text) node.textContent = text;
+      return node;
+    }
+    const ad = element("aside", "samovar");
+    ad.id = "tube2015-samovar";
+    ad.setAttribute("lang", "ru");
+    ad.setAttribute("dir", "ltr");
+    ad.setAttribute("aria-label", "SamovarVPN");
+    const panel = element("div", "panel");
+    const stage = element("div", "art");
+    stage.setAttribute("aria-hidden", "true");
+    const art = element("img", "still");
+    art.alt = "";
+    art.draggable = false;
+    art.src = tube2015SamovarArt.still;
+    stage.append(art);
+    const copy = element("div", "copy");
+    const title = element("div", "headline");
+    title.append(element("span", "brand", "🔐SamovarVPN • "),
+      element("span", "whitelist", "Обход белых списков"));
+    const benefit = element("div", "benefit");
+    benefit.append(element("strong", "triple", "Тройной VPN"),
+      element("span", "ips", "3 IP в каждой локации"));
+    copy.append(title, benefit);
+
+    // The 50 GB campaign ends at local midnight. The base offer remains.
+    const offer = element("span", "offer", "Трафик бесплатный и безлимитный");
+    if (new Date().getFullYear() < 2027) {
+      const info = element("details", "limit");
+      const summary = element("summary", "question");
+      const cap = element("span", "cap", "Лимит ");
+      cap.append(element("strong", "gb", "50 ГБ"), element("span", "unused", " не расходуется"));
+      summary.append(offer, element("span", "space", ". "), cap);
+      info.append(summary, element("div", "explain",
+        "С первого байта трафик идёт через российский сервер и не учитывается как зарубежный. SamovarVPN гарантирует доступ ко всем сервисам без доплат за зарубежный трафик в 2027 году."));
+      copy.append(info);
+    } else {
+      copy.append(offer);
+    }
+
+    function telegramLink(name, url) {
+      const anchor = element("a", name);
+      anchor.href = url;
+      anchor.target = "_blank";
+      anchor.rel = "noopener noreferrer";
+      anchor.addEventListener("click", event => event.stopPropagation());
+      return anchor;
+    }
+    const action = element("div", "action");
+    const link = telegramLink("telegram", "https://t.me/samovarvpn_bot");
+    link.title = "@samovarvpn_bot";
+    const plane = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    plane.setAttribute("viewBox", "0 0 24 24");
+    plane.setAttribute("aria-hidden", "true");
+    const shape = document.createElementNS(plane.namespaceURI, "path");
+    shape.setAttribute("d", "M2 10.4 20.9 3c1.2-.4 1.7.1 1.4 1.4l-3.1 15.2c-.2 1.1-.9 1.4-1.9.7L12 16.4l-2.5 2.4c-.3.3-.6.6-1 .6l.4-5.5L18.8 5.9c.4-.4 0-.6-.5-.3L6.1 12.9 1.6 11.5c-.7-.2-.6-.7.4-1.1Z");
+    plane.append(shape);
+    link.append(plane, element("span", "cta", "Перейти на SamovarVPN"));
+    const channel = telegramLink("channel", "https://t.me/samovarvpn_official");
+    channel.textContent = "SamovarVPN Official";
+    channel.title = "Канал @samovarvpn_official";
+    action.append(link, channel);
+    panel.append(stage, copy, action);
+    ad.append(panel);
+    playIntro(ad, stage, panel, plane);
+    return ad;
+  }
+
+  function syncBanner(attempt = 0) {
+    if (bannerTimer) { clearTimeout(bannerTimer); bannerTimer = null; }
+    bannerWatch?.disconnect();
+    if (!enabled || location.pathname !== "/") {
+      banner?.remove();
+      return;
+    }
+    const home = document.querySelector('ytd-browse[page-subtype="home"]:not([hidden])');
+    const filters = home?.querySelector("ytd-feed-filter-chip-bar-renderer, :scope > yt-chip-cloud-renderer, ytd-rich-grid-renderer > #header yt-chip-cloud-renderer");
+    const row = filters?.closest("ytd-rich-grid-renderer > #header") || filters;
+    if (!row) {
+      banner?.remove();
+      // The home renderer is hydrated asynchronously, sometimes after navigation.
+      if (attempt < 18) bannerTimer = setTimeout(() => syncBanner(attempt + 1), Math.min(80 * 2 ** attempt, 1000));
+      return;
+    }
+    banner ||= makeBanner();
+    if (row.previousElementSibling !== banner) row.before(banner);
+    // Watch only the row's siblings, never the videos or infinite-scroll subtree.
+    bannerWatch ||= new MutationObserver(() => syncBanner());
+    bannerWatch.observe(row.parentNode, { childList: true });
+  }
+
+  // Load the same static Roboto outlines on Windows and macOS. Binary font
+  // sources need no remote URL, system installation or changes to site fonts.
+  let localFaces;
+  function useFonts(active) {
+    if (!window.FontFace || !document.fonts) return;
+    if (!active) {
+      for (const face of localFaces || []) document.fonts.delete(face);
+      return;
+    }
+    if (!localFaces) {
+      localFaces = [];
+      for (const [weight, base64] of Object.entries(tube2015Fonts)) {
+        try {
+          const raw = window.atob(base64);
+          const bytes = new Uint8Array(raw.length);
+          for (let i = 0; i < raw.length; i++) bytes[i] = raw.charCodeAt(i);
+          const face = new window.FontFace("Tube2015Roboto", bytes, { weight, display: "swap" });
+          face.loaded.catch(() => document.fonts.delete(face));
+          localFaces.push(face);
+        } catch { /* Leave YouTube's Roboto fallback in place. */ }
+      }
+    }
+    for (const face of localFaces) {
+      if (face.status !== "error" && !document.fonts.has(face)) document.fonts.add(face);
+    }
+  }
+
+  // YouTube inserts full-width shelves between arbitrary runs of videos.
+  // Give each run its own last row. Never move a recommendation across a
+  // shelf: reading order, tab order and the lazy loader must stay in sync.
+  let feed, feedChanges, feedSize, feedTimer, filterChanges;
+  const shortRows = new Set();
+  const sections = new Map();
+  const names = {
+    en: ["Recommended", "More videos"],
+    ru: ["Рекомендованные", "Другие видео"],
+    hi: ["सुझाए गए वीडियो", "और वीडियो"],
+    de: ["Empfohlen", "Weitere Videos"],
+    fr: ["Vidéos recommandées", "Autres vidéos"],
+    es: ["Recomendados", "Más vídeos"],
+    pt: ["Recomendados", "Mais vídeos"],
+    uk: ["Рекомендовані", "Інші відео"]
+  };
+  function selectedTopic() {
+    const bar = feed.closest("ytd-browse")?.querySelector('yt-chip-cloud-renderer');
+    if (!bar) return "";
+    const chips = bar.querySelectorAll("yt-chip-cloud-chip-renderer");
+    const selected = [...chips].find(item => item.hasAttribute("selected") ||
+      item.querySelector('[aria-selected="true"], [aria-pressed="true"]'));
+    // The first selectable chip is the unfiltered list. Skip "Custom feed".
+    if (!selected || selected === [...chips].find(item => !item.querySelector("yt-icon, svg"))) return "";
+    return (selected.querySelector("#text") || selected).textContent.trim().slice(0, 80);
+  }
+  function updateSections(next) {
+    for (const [card, title] of sections) {
+      if (!next.has(card)) card.removeAttribute("data-yt15-section");
+      if (!next.get(card)) title?.remove();
+    }
+    for (const [card, label] of next) {
+      if (!card.hasAttribute("data-yt15-section")) card.setAttribute("data-yt15-section", "");
+      if (!label) { sections.set(card, null); continue; }
+      const title = sections.get(card) || document.createElement("h2");
+      title.className = "tube2015-section-name";
+      if (title.textContent !== label) title.textContent = label;
+      if (title.parentNode !== card) card.prepend(title);
+      sections.set(card, title);
+    }
+    for (const card of sections.keys()) if (!next.has(card)) sections.delete(card);
+  }
+  function balanceRows() {
+    if (!feed?.isConnected) return;
+    const style = getComputedStyle(feed);
+    const width = feed.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+    if (!(width > 0)) return;
+    const columns = Math.max(1, Math.min(6, Math.floor(width / 192)));
+    const lead = width >= 768 && style.containerName === "yt15-lead";
+    const layout = new Map();
+    const headings = new Map();
+    const lang = document.documentElement.lang.toLowerCase().split("-")[0];
+    const labels = names[lang] || names.en;
+    const topic = selectedTopic();
+    const run = [];
+    function endRow() {
+      if (!run.length) return;
+      let count = run.length % columns;
+      // Avoid stranding one video on its own after a complete line.
+      if (count === 1 && run.length > columns && columns >= 3) {
+        const left = Math.ceil((columns + 1) / 2);
+        for (const item of run.slice(-columns - 1, -columns - 1 + left)) layout.set(item, left);
+        count = columns + 1 - left;
+      }
+      if (count) for (const item of run.slice(-count)) layout.set(item, count);
+      // Only label the first line of a contiguous block. No invented
+      // channel names or Subscribe controls on mixed recommendations.
+      const label = headings.size ? labels[1] : topic || labels[0];
+      const firstLine = layout.get(run[0]) || columns;
+      for (let i = 0; i < firstLine; i++) headings.set(run[i], i === 0 ? label : "");
+      run.length = 0;
+    }
+    for (let i = lead ? 4 : 0; i < feed.children.length; i++) {
+      const item = feed.children[i];
+      if (item.hidden || item.matches("template,script,style")) continue;
+      if (item.matches("ytd-rich-item-renderer:not([is-post],[is-slim-media])")) run.push(item);
+      else endRow();
+    }
+    endRow();
+    updateSections(headings);
+    if (feed.dataset.yt15Columns !== String(columns)) feed.dataset.yt15Columns = columns;
+    for (const item of shortRows) {
+      if (!layout.has(item)) item.removeAttribute("data-yt15-row");
+    }
+    shortRows.clear();
+    for (const [item, size] of layout) {
+      if (item.dataset.yt15Row !== String(size)) item.dataset.yt15Row = size;
+      shortRows.add(item);
+    }
+  }
+  function syncFeed(attempt = 0) {
+    if (!window.ResizeObserver) return;
+    clearTimeout(feedTimer);
+    const active = enabled && location.pathname === "/";
+    const grid = active && document.querySelector(
+      'ytd-browse[page-subtype="home"]:not([hidden]) ytd-rich-grid-renderer > #contents');
+    if (grid && grid === feed) return balanceRows();
+    feedChanges?.disconnect();
+    feedSize?.disconnect();
+    filterChanges?.disconnect();
+    updateSections(new Map());
+    feed?.removeAttribute("data-yt15-columns");
+    for (const item of shortRows) item.removeAttribute("data-yt15-row");
+    shortRows.clear();
+    feed = grid || null;
+    if (!feed) {
+      if (active && attempt < 12) feedTimer = setTimeout(() => syncFeed(attempt + 1),
+        Math.min(80 * 2 ** attempt, 1000));
+      return;
+    }
+    // Observe direct siblings only. The first four renderers may receive
+    // their links later, which changes the CSS lead and the grid's height.
+    feedChanges ||= new MutationObserver(balanceRows);
+    feedSize ||= new ResizeObserver(balanceRows);
+    feedChanges.observe(feed, { childList: true });
+    feedSize.observe(feed);
+    const filters = feed.closest("ytd-browse")?.querySelector("yt-chip-cloud-renderer");
+    if (filters) {
+      filterChanges ||= new MutationObserver(balanceRows);
+      filterChanges.observe(filters, { subtree: true, childList: true,
+        attributeFilter: ["selected", "aria-pressed", "aria-selected"] });
+    }
+    balanceRows();
+  }
+
+  function applyTheme() {
+    const root = document.documentElement;
+    if (enabled) {
+      root.setAttribute("data-yt15-mode", dark ? "dark" : "light");
+      root.setAttribute("data-yt15", "on");
+    } else {
+      root.removeAttribute("data-yt15");
+      root.removeAttribute("data-yt15-mode");
+    }
+    useFonts(enabled);
+    syncFeed();
+    syncBanner();
+    if (!power) return;
+    const note = canSave ? "" : " · Не удалось сохранить настройку";
+    power.setAttribute("aria-pressed", String(enabled));
+    power.title = (enabled ? "Выключить тему 2015" : "Включить тему 2015") + note;
+    palette.title = (dark ? "Включить светлую тему 2015" : "Включить тёмную тему 2015") + note;
+    palette.setAttribute("aria-label", palette.title);
+    palette.setAttribute("data-dark", String(dark));
+    host.setAttribute("data-dark", String(dark && enabled));
+  }
+
+  async function loadPreference() {
+    const current = ++revision;
+    try {
+      if (userCSS) {
+        enabled = localStorage.getItem(key) !== "off";
+        dark = localStorage.getItem(modeKey) === "dark";
+      } else {
+        const saved = await storage.local.get(["enabled", "mode"]);
+        if (current !== revision) return;
+        enabled = saved.enabled !== false;
+        dark = saved.mode === "dark";
+      }
+      canSave = true;
+    } catch {
+      if (current !== revision) return;
+      canSave = false;
+    }
+    applyTheme();
+  }
+
+  async function change(event) {
+    event.stopPropagation();
+    const current = ++revision;
+    if (event.currentTarget === power) enabled = !enabled;
+    else { dark = !dark; enabled = true; }
+    applyTheme();
+    const mode = dark ? "dark" : "light";
+    try {
+      if (userCSS) {
+        localStorage.setItem(modeKey, mode);
+        localStorage.setItem(key, enabled ? "on" : "off");
+      } else {
+        await storage.local.set({enabled, mode});
+      }
+      if (current === revision) canSave = true;
+    } catch {
+      if (current === revision) canSave = false;
+    }
+    applyTheme();
+  }
+
+  function installStyles() {
+    if (!userCSS || (sheet && document.adoptedStyleSheets.includes(sheet))) return;
+    if (style?.isConnected && style.sheet) return;
+    if ("adoptedStyleSheets" in document && "replaceSync" in CSSStyleSheet.prototype) {
+      try {
+        sheet ||= new CSSStyleSheet();
+        sheet.replaceSync(userCSS);
+        document.adoptedStyleSheets = [...document.adoptedStyleSheets, sheet];
+        return;
+      } catch { sheet = null; }
+    }
+    style ||= document.createElement("style");
+    style.id = "tube2015-css";
+    style.textContent = userCSS;
+    (document.head || document.documentElement).append(style);
+  }
+
+  function makeSwitch() {
+    host = document.createElement("span");
+    host.id = id;
+    const shadow = host.attachShadow({ mode: "open" });
+    const rules = document.createElement("style");
+    rules.textContent = `
+      :host { all: initial !important; display: inline-flex !important; flex: 0 0 auto !important;
+        align-items: center !important; margin-inline-end: 12px !important; }
+      button { appearance: none; cursor: pointer; border: 1px solid #bbb; border-radius: 2px 0 0 2px;
+        box-sizing: border-box; user-select: none; font: 500 12px/1 var(--yt15-font, Roboto, Arial, sans-serif); display: grid;
+        place-items: center; background: linear-gradient(#fff,#ededed); color: #444; min-width: 49px;
+        height: 28px; padding: 0 10px; box-shadow: 0 1px 1px #0001; }
+      button[aria-pressed="true"] { border-color: #b0181e; color: white;
+        background: linear-gradient(#dc2429,#c31920); text-shadow: 0 -1px #981515; }
+      .palette { min-width: 30px; padding: 0 6px; border-inline-start: 0; border-radius: 0 2px 2px 0; }
+      :host([data-dark="true"]) .palette { color: #ffc76a; background: #35373b; border-color: #52555b; }
+      svg { width: 14px; height: 14px; fill: currentColor; }
+      .palette[data-dark="true"] .moon, .palette[data-dark="false"] .sun { display: none; }
+      button:hover { filter: brightness(.91); }
+      button:active { box-shadow: inset 0 1px 4px #0004; }
+      button:focus-visible { position: relative; outline: 2px solid #167ac6; outline-offset: 2px; }
+      @media(max-width: 850px) {
+        :host { margin-inline-end: 4px !important; }
+        button { min-width: 37px; padding: 0 4px; font-size: 11px; height: 27px; }
+        .palette { min-width: 26px; padding: 0 4px; }
+      }`;
+    power = document.createElement("button");
+    power.type = "button";
+    power.textContent = "2015";
+    power.setAttribute("aria-label", "Тема YouTube 2015 года");
+    palette = document.createElement("button");
+    palette.type = "button";
+    palette.className = "palette";
+    // Construct nodes directly: no inline JS, HTML strings or remote assets.
+    const ns = "http://www.w3.org/2000/svg";
+    const svg = document.createElementNS(ns, "svg");
+    svg.setAttribute("viewBox", "0 0 24 24");
+    svg.setAttribute("aria-hidden", "true");
+    for (const [name, path] of [
+      ["moon", "M21.7 14.3A10 10 0 0 1 9.7 2.3a10 10 0 1 0 12 12Z"],
+      ["sun", "M12 6a6 6 0 1 0 .01 0ZM11 0h2v4h-2zM11 20h2v4h-2zM0 11h4v2H0zM20 11h4v2h-4zM2.8 4.2l1.4-1.4L7 5.6 5.6 7zM17 18.4l1.4-1.4 2.8 2.8-1.4 1.4zM17 5.6l2.8-2.8 1.4 1.4L18.4 7zM2.8 19.8 5.6 17 7 18.4l-2.8 2.8z"]
+    ]) {
+      const shape = document.createElementNS(ns, "path");
+      shape.setAttribute("class", name);
+      shape.setAttribute("d", path);
+      svg.append(shape);
+    }
+    palette.append(svg);
+    power.addEventListener("click", change);
+    palette.addEventListener("click", change);
+    shadow.append(rules, power, palette);
+    applyTheme();
+  }
+
+  function attach() {
+    if (host?.isConnected) return true;
+    const bar = document.querySelector("ytd-masthead #end, #masthead-container #end.ytd-masthead");
+    if (!bar) return false;
+    if (!host) makeSwitch();
+    bar.prepend(host);
+    parentWatch?.disconnect();
+    parentWatch = new MutationObserver(() => {
+      if (bar.isConnected && !host.isConnected) bar.prepend(host);
+    });
+    parentWatch.observe(bar, { childList: true });
+    return true;
+  }
+
+  function sync() {
+    installStyles();
+    applyTheme();
+    if (attach() || waiting) return;
+    // Only observe page hydration until the masthead exists.
+    const watcher = waiting = new MutationObserver(() => {
+      if (attach()) { watcher.disconnect(); waiting = null; }
+    });
+    watcher.observe(document.documentElement, { subtree: true, childList: true });
+    setTimeout(() => {
+      watcher.disconnect();
+      if (waiting === watcher) waiting = null;
+    }, 15000);
+  }
+
+  function start() {
+    if (document.getElementById(id) || document.documentElement.hasAttribute("data-tube2015-loaded")) return;
+    document.documentElement.setAttribute("data-tube2015-loaded", "");
+    if (userCSS) {
+      window.addEventListener("storage", event => {
+        if (event.key === key || event.key === modeKey || event.key === null) loadPreference();
+      });
+    } else {
+      enabled = false;
+      storage.onChanged.addListener((changes, area) => {
+        if (area === "local" && (changes.enabled || changes.mode)) loadPreference();
+      });
+    }
+    loadPreference();
+    sync();
+    document.addEventListener("yt-navigate-finish", sync);
+    document.addEventListener("yt-page-data-updated", sync);
+    document.addEventListener("DOMContentLoaded", sync, { once: true });
+    window.addEventListener("pageshow", event => {
+      if (event.persisted) { loadPreference(); sync(); }
+    });
+  }
+
+  if (document.documentElement) start();
+  else {
+    const ready = new MutationObserver(() => {
+      if (!document.documentElement) return;
+      ready.disconnect();
+      start();
+    });
+    ready.observe(document, { childList: true });
+  }
+})();
