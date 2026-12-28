@@ -1,6 +1,6 @@
 # Tube2015
 
-**Версия 1.6.0** возвращает оформление YouTube конца 2015 года. На главной один крупный ролик и три справа. Кнопка меню находится справа от логотипа. Под плеером длинные заголовки переносятся, рядом с каналом видны кнопка подписки и число подписчиков, если его показывает YouTube. Кнопка **2015** включает и выключает тему, луна и солнце переключают палитру.
+**Версия 1.6.1** возвращает оформление YouTube конца 2015 года. На главной один крупный ролик и три справа. Кнопка меню находится справа от логотипа. Под плеером длинные заголовки переносятся, рядом с каналом видны кнопка подписки и число подписчиков, если его показывает YouTube. Кнопка **2015** включает и выключает тему, луна и солнце переключают палитру.
 
 **[Скачать последнюю версию](https://github.com/youngrich69/Tube2015/releases/latest)** · [Все версии](https://github.com/youngrich69/Tube2015/releases) · [Сообщить об ошибке](https://github.com/youngrich69/Tube2015/issues)
 
@@ -12,7 +12,7 @@
 | Safari с Userscripts | macOS | [Tube2015.user.js](https://github.com/youngrich69/Tube2015/releases/latest/download/Tube2015.user.js) |
 | Firefox с менеджером пользовательских скриптов | Windows, macOS или Linux | [Tube2015.user.js](https://github.com/youngrich69/Tube2015/releases/latest/download/Tube2015.user.js) |
 
-Выберите один файл для своего браузера. Архивы **Source code** в GitHub предназначены для разработчиков. Вёрстку проверяли на локальных страницах в WebKit на Mac. Для Windows и Linux используется общий пакет Manifest V3. На этих системах сборку и установку пока не запускали.
+Выберите один файл для своего браузера. Архивы **Source code** в GitHub предназначены для разработчиков. Для Windows и Linux используется общий пакет Manifest V3.
 
 ## Установка
 
@@ -23,6 +23,8 @@
 3. Включите **Режим разработчика**, нажмите **Загрузить распакованное расширение** и выберите `%LOCALAPPDATA%\Tube2015\Extension`. Обновите YouTube через **Ctrl+R**.
 
 Если страница расширений не открылась, введите в адресную строку `chrome://extensions`, `edge://extensions`, `opera://extensions` или `brave://extensions`. При повторной установке помощник сохраняет предыдущую копию в `%LOCALAPPDATA%\Tube2015`. Для обновления уже подключённой папки нажмите кнопку перезагрузки на карточке Tube2015.
+
+В архив входит `Test-Tube2015-Edge.html`. Если хотите проверить логику расширения без сети, откройте этот файл в Edge. Он выполняет 11 проверок на локальных примерах без установки. Чтобы проверить работу на YouTube, подключите расширение, откройте видео с длинным описанием и разверните текст. Затем выберите другой ролик в рекомендациях и убедитесь, что описание сменилось.
 
 ### Chrome, Opera, Edge и Brave вручную
 
@@ -64,6 +66,8 @@
 
 Тема работает на `www.youtube.com` и `youtube.com`. Она не меняет YouTube Music, Studio, мобильный сайт и плееры, встроенные на другие сайты. Настройки хранятся в браузере.
 
+**Описание ролика.** Под кнопками видео видны дата и начало текста. Нажмите **Показать ещё** (Show more) или **…ещё** (…more), чтобы прочитать весь текст. Кнопка **Свернуть** (Show less) вернёт краткий вид. Если под видео уже есть описание YouTube, тема сохраняет его и штатные кнопки. Если YouTube переместил описание в боковую панель, Tube2015 берёт данные из страницы текущего видео. При переходе без перезагрузки, когда данные недоступны, тема один раз запрашивает страницу этого же видео на YouTube без cookie и без адреса перехода. При недоступности текста остаётся штатная вкладка YouTube. Описание другого ролика не используется.
+
 **Оценки видео.** При включённой теме на страницах роликов и трансляций с кнопками оценок Tube2015 автоматически запрашивает данные у [Return YouTube Dislike](https://returnyoutubedislike.com/). Сервис получает ID ролика в GET-запросе и видит IP-адрес подключения. Tube2015 не передаёт ему ваши голоса. Числа и доли голосов приблизительные. Наведите курсор на шкалу, чтобы увидеть проценты. Если данных нет, остаются штатные кнопки YouTube. Отключение темы кнопкой **2015** прекращает новые запросы.
 
 **Реклама.** При включённой теме [SamovarVPN](https://t.me/samovarvpn_bot) виден на всех поддерживаемых страницах YouTube. На главной баннер расположен над темами, на остальных страницах он занимает часть шапки. В полноэкранном режиме баннер скрыт. Отдельной кнопки закрытия нет. Telegram открывается по нажатию. Расширение не подключает VPN и не меняет тариф оператора.
@@ -76,9 +80,10 @@
 node tools/pack.mjs
 node tests/extension.mjs
 node tests/ratings-api.mjs
+node tools/check-edge.mjs
 ```
 
-Готовые файлы появятся в `dist/Tube2015-Chrome-Opera.zip` и `Tube2015/Tube2015.user.js`. Общая версия задаётся в `extension/manifest.json`. В релизах сохраняйте имена файлов, чтобы ссылки на скачивание продолжали работать.
+Готовые файлы появятся в `dist/Tube2015-Chrome-Opera.zip` и `Tube2015/Tube2015.user.js`. Скрипт `tools/check-edge.mjs` создаёт локальную страницу `.work/v161/Test-Tube2015-Edge.html` из содержимого ZIP. Общая версия задаётся в `extension/manifest.json`. В релизах сохраняйте имена файлов, чтобы ссылки на скачивание продолжали работать.
 
 <details>
 <summary>Как устроена тема, архивные материалы и дополнительные тесты</summary>
@@ -108,11 +113,14 @@ swift -module-cache-path /tmp/tube15-modules tests/feed.swift
 swift -module-cache-path /tmp/tube15-modules tests/watch.swift
 swift -module-cache-path /tmp/tube15-modules tests/watch-modern.swift
 swift -module-cache-path /tmp/tube15-modules tests/actions.swift
+swift -module-cache-path /tmp/tube15-modules tests/description.swift
+swift -module-cache-path /tmp/tube15-modules tests/comments.swift
+swift -module-cache-path /tmp/tube15-modules tests/overflow.swift
 swiftc -parse-as-library native/ProxyProfile.swift tests/profiles.swift -o .work/profiles
 .work/profiles
 ```
 
-Дополнительная проверка с установленными Playwright и Chromium — `node tests/mv3-smoke.cjs extension tests/sample.html`. Тест использует временный профиль и локальный HTML вместо сетевых страниц.
+Дополнительная проверка с установленными Playwright и Chromium — `node tests/mv3-smoke.cjs extension tests/sample.html`. Тест использует временный профиль и локальный HTML вместо сетевых страниц. Сценарии описания с распакованным расширением запускаются командой `node tests/description-chromium.cjs extension`.
 
 На Mac с Xcode команда `bash tools/build-native.sh` создаёт в `dist/` экспериментальное приложение для Safari с локальной подписью. Для установки через Userscripts оно не требуется.
 
