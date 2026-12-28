@@ -97,8 +97,10 @@ html[data-yt15="on"] ytd-masthead #guide-button {
 }
 html[data-yt15="on"] ytd-masthead #guide-button:hover { color: var(--yt15-red) !important; }
 
-/* Old condensed wordmark, painted over the icon only. The original homepage
-   anchor, localized label, focus ring and country code remain in place. */
+/* YouTube's 2015–17 wordmark, source YouTube via Wikimedia Commons (PD-textlogo).
+   https://commons.wikimedia.org/wiki/File:Logo_of_YouTube_(2015-2017).svg
+   Scale both axes uniformly into a 77 × 34 slot. Keep the original homepage
+   anchor, focus target and live country code. No font-dependent stretching. */
 html[data-yt15="on"] ytd-topbar-logo-renderer #logo-icon {
   position: relative !important;
   box-sizing: border-box !important;
@@ -106,9 +108,12 @@ html[data-yt15="on"] ytd-topbar-logo-renderer #logo-icon {
   flex: 0 0 77px !important;
   width: 77px !important;
   height: 34px !important;
+  max-width: none !important;
+  max-height: none !important;
+  transform: none !important;
   padding: 0 !important;
   margin: 0 !important;
-  color: #222 !important;
+  color: #000 !important;
 }
 html[data-yt15="on"] ytd-topbar-logo-renderer #logo-icon > * {
   opacity: 0 !important;
@@ -117,31 +122,55 @@ html[data-yt15="on"] ytd-topbar-logo-renderer #logo-icon::before,
 html[data-yt15="on"] ytd-topbar-logo-renderer #logo-icon::after {
   display: block !important;
   position: absolute !important;
-  top: 50% !important;
+  inset: 0 !important;
   pointer-events: none !important;
-  font: 700 26px/30.5px var(--yt15-font) !important;
-  letter-spacing: -1.4px !important;
-  text-align: center !important;
-  transform: translateY(-50%) scaleX(.7);
-  direction: ltr !important;
+  font-size: 0 !important;
+  forced-color-adjust: none;
 }
 html[data-yt15="on"] ytd-topbar-logo-renderer #logo-icon::before {
   content: "You" / "";
-  left: 0;
-  width: 44px;
-  transform-origin: left center;
-  color: #202020;
+  background: linear-gradient(to right, currentColor 30px, #cd201f 30px);
+  clip-path: path(evenodd, "M6.92 18.48V26.94H3.84V18.48C3.84 18.48 0.66 8.12 0 6.19H3.23L5.38 14.28L7.53 6.19H10.76L6.92 18.48Z\
+    M15.52 22.33C15.68 23.86 15.2 24.63 14.29 24.63C13.39 24.63 12.91 23.86 13.06 22.33V16.18\
+    C12.91 14.64 13.39 13.92 14.29 13.92C15.2 13.92 15.68 14.64 15.52 16.18V22.33ZM18.44 16.49\
+    C18.44 14.83 18.11 13.58 17.52 12.8C16.74 11.74 15.52 11.3 14.29 11.3C12.9 11.3 11.84 11.74 11.07 12.8\
+    C10.47 13.58 10.15 14.84 10.15 16.5L10.14 22.02C10.14 23.67 10.43 24.81 11.03 25.58\
+    C11.8 26.64 13.06 27.2 14.29 27.2C15.52 27.2 16.8 26.64 17.58 25.58C18.17 24.81 18.44 23.67 18.44 22.02\
+    V16.49Z\
+    M28.74 26.94H25.82V25.25C24.71 26.52 23.77 27.16 22.75 27.16C21.85 27.16 21.23 26.73 20.92 25.97\
+    C20.73 25.5 20.59 24.78 20.59 23.71V11.41H23.51V22.94C23.51 23.59 23.51 23.86 23.51 24.02\
+    C23.58 24.45 23.77 24.61 24.14 24.61C24.7 24.61 25.2 24.12 25.82 23.25V11.41H28.74V26.94Z\
+    M76.54 7.87C76.54 7.87 76.09 4.72 74.72 3.33C72.97 1.51 71.02 1.5 70.12 1.4C63.7 0.93 54.06 0.93 54.06 0.93\
+    H54.04C54.04 0.93 44.41 0.93 37.99 1.4C37.09 1.5 35.14 1.51 33.39 3.33C32.01 4.72 31.57 7.87 31.57 7.87\
+    C31.57 7.87 31.11 11.56 31.11 15.26V18.73C31.11 22.42 31.57 26.12 31.57 26.12\
+    C31.57 26.12 32.02 29.27 33.39 30.65C35.14 32.47 37.43 32.42 38.45 32.61C42.12 32.96 54.05 33.07 54.05 33.07\
+    C54.05 33.07 63.7 33.05 70.12 32.59C71.02 32.48 72.97 32.47 74.72 30.65C76.09 29.27 76.54 26.12 76.54 26.12\
+    C76.54 26.12 77 22.42 77 18.73V15.26C77 11.56 76.54 7.87 76.54 7.87Z");
 }
 html[data-yt15="on"] ytd-topbar-logo-renderer #logo-icon::after {
   content: "Tube" / "";
-  right: 0;
-  width: 63px;
-  transform-origin: right center;
-  color: #fff;
-  background: linear-gradient(#e62d27, #bf171d 82%);
-  border-radius: 18% / 16%;
-  text-shadow: 0 -1px #831315;
-  box-shadow: inset 0 -1px #aa1015;
+  background: #fff;
+  clip-path: path(evenodd, "M41.19 26.94H38.11V9.26H34.89V6.35L44.57 6.34V9.26H41.19V26.94Z\
+    M52.25 26.94H49.33V25.25C48.23 26.52 47.29 27.16 46.26 27.16C45.37 27.16 44.74 26.73 44.43 25.97\
+    C44.24 25.5 44.11 24.78 44.11 23.71V11.57H47.03V22.94C47.03 23.59 47.03 23.86 47.03 24.02\
+    C47.1 24.45 47.28 24.61 47.65 24.61C48.21 24.61 48.72 24.12 49.33 23.25V11.57H52.25V26.94Z\
+    M59.94 22.48C59.94 24.02 59.58 24.61 58.77 24.61C58.31 24.61 57.79 24.37 57.32 23.9V14.58\
+    C57.79 14.13 58.31 13.88 58.77 13.88C59.58 13.88 59.94 14.33 59.94 15.87V22.48ZM60.26 11.32\
+    C59.24 11.32 58.22 11.95 57.32 13.06V6.34H54.56V26.94H57.32L57.33 25.39C58.26 26.54 59.27 27.13 60.26 27.13\
+    C61.37 27.13 62.18 26.54 62.55 25.4C62.74 24.75 62.86 23.75 62.86 22.33V16.18\
+    C62.86 14.72 62.67 13.73 62.48 13.11C62.11 11.96 61.37 11.32 60.26 11.32Z\
+    M67.62 15.71C67.62 14.28 68.02 13.88 68.94 13.88C69.87 13.88 70.23 14.31 70.23 15.73V17.41H67.62V15.71Z\
+    M73.16 19.71V16.57C73.16 14.93 72.84 13.73 72.25 12.95C71.47 11.9 70.37 11.35 68.97 11.35\
+    C67.55 11.35 66.44 11.9 65.64 12.95C65.05 13.73 64.7 15 64.7 16.64V22.02C64.7 23.65 65.08 24.79 65.67 25.56\
+    C66.48 26.61 67.58 27.13 69.04 27.13C70.49 27.13 71.63 26.58 72.4 25.47C72.74 24.98 72.96 24.42 73.06 23.8\
+    C73.08 23.52 73.15 22.89 73.15 21.99V21.56H70.23C70.23 22.67 70.24 23.34 70.21 23.49\
+    C70.05 24.23 69.66 24.61 68.97 24.61C68.02 24.61 67.61 23.89 67.62 22.47V19.71H73.16Z");
+}
+
+@supports not (clip-path: path(evenodd, "M0 0H1V1Z")) {
+  html[data-yt15="on"] ytd-topbar-logo-renderer #logo-icon > * { opacity: 1 !important; }
+  html[data-yt15="on"] ytd-topbar-logo-renderer #logo-icon::before,
+  html[data-yt15="on"] ytd-topbar-logo-renderer #logo-icon::after { content: none !important; }
 }
 html[data-yt15="on"] ytd-topbar-logo-renderer #country-code {
   font: 10px/1 var(--yt15-font) !important;
@@ -166,7 +195,7 @@ html[data-yt15="on"] ytd-topbar-logo-renderer #logo:has(#logo-icon) {
 }
 html[data-yt15="on"] ytd-topbar-logo-renderer:has(#logo-icon) #country-code {
   position: relative !important;
-  inset: -10px auto auto !important;
+  inset: -10.5px auto auto !important;
   margin: 0 !important;
   margin-inline-start: 3px !important;
   padding: 0 !important;

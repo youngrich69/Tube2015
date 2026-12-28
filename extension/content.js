@@ -433,15 +433,19 @@
   // title from document.title or replace YouTube's controls.
   let watchHeader, watchObserver, watchTimer;
   const headerMarkers = new Map();
-  // Keep YouTube's actual event targets, accessible names and menu state.
-  // Never infer "subscribed" just from a disabled button or its colour.
+  // Keep the real YouTube button (including its accessible name, menu and
+  // keyboard handler). The caption must survive a late bell/dropdown repaint.
+  let subCaption;
   function markSubscribe(next) {
-    const owner = watchHeader?.querySelector("#top-row #owner:has(#subscribe-button)") ||
-      watchHeader?.querySelector("#owner:has(#subscribe-button, subscribe-button-view-model, ytd-subscribe-button-renderer)");
-    if (!owner) return;
-    const area = owner.querySelector(":scope > #subscribe-button:not([hidden])") || owner.querySelector("#subscribe-button:not([hidden])") ||
-      owner.querySelector("subscribe-button-view-model,ytd-subscribe-button-renderer");
-    if (!area || area.hidden) return;
+    const owner = watchHeader?.querySelector("#top-row #owner:not([hidden]),#owner:not([hidden])");
+    const area = owner?.querySelector(":scope > #subscribe-button:not([hidden])") ||
+      owner?.querySelector("#subscribe-button:not([hidden]),subscribe-button-view-model:not([hidden]),ytd-subscribe-button-renderer:not([hidden])");
+    const buttons = !area ? [] : area.matches("button") ? [area] : Array.from(area.querySelectorAll('button,[role="button"]'));
+    const choices = buttons.filter(el =>
+      !el.closest('[hidden],ytd-menu-popup-renderer,[role=menu],tp-yt-paper-listbox,[role=menuitem]') &&
+      !el.parentElement.closest("button") && (el.matches("button") || !el.querySelector("button")) &&
+      el.getClientRects().length && getComputedStyle(el).visibility !== "hidden");
+    if (!choices.length) { subCaption?.remove(); return; }
     const lang = document.documentElement.lang.toLowerCase().split("-")[0];
     const labels = {
       en: ["Subscribe","Subscribed"], ru: ["Подписаться","Вы подписаны"],
@@ -449,38 +453,289 @@
       de: ["Abonnieren","Abonniert"], es: ["Suscribirme","Suscrito"],
       fr: ["S’abonner","Abonné"], pt: ["Inscrever-se","Inscrito"]
     }[lang];
-    const buttons = area.matches("button") ? [area] :
-      [...area.querySelectorAll('button,[role="button"]')].filter(btn =>
-        !btn.matches('[hidden]') && !btn.closest('ytd-menu-popup-renderer,[role=menu],tp-yt-paper-listbox') &&
-        !btn.parentElement.closest("button") && !area.contains(btn.closest("[hidden]")));
-    if (!buttons.length) return;
-    const btn = buttons.find(n => n.matches("button") && n.getClientRects().length) ||
-      buttons.find(n => n.matches("button")) || buttons[0];
-    const visible = btn.textContent.trim().replace(/\s+/g," ");
+    const nativeText = el => Array.from(el.childNodes).filter(child => child!==subCaption)
+      .map(child=>child.textContent).join(" ").trim().replace(/\s+/g," ");
+    const main = /^(?:subscribe\b|subscribed\b|unsubscribe|подписаться|вы подписаны|отписаться|подписка оформлена)/i;
+    // Some renderers have both the notification preference and a separate
+    // unsubscribe control. Only the primary control gets a caption.
+    const btn = choices.find(el => main.test(nativeText(el)) || main.test(el.getAttribute("aria-label"))) ||
+      choices.find(el => el.matches("button")) || choices[0];
+    const visible = nativeText(btn);
     const name = btn.getAttribute("aria-label") || btn.title || visible;
     const known = labels?.findIndex(word => word.toLocaleLowerCase() === visible.toLocaleLowerCase()) ?? -1;
-    const inactive = known === 0 || /^(subscribe\b|подписаться|подпишитесь|підписатися|abonnieren\b)/i.test(name);
-    const active = btn.closest('[subscribed]:not([subscribed="false"]),[is-subscribed]:not([is-subscribed="false"])') ||
-      btn.getAttribute("aria-pressed") === "true" || known === 1 ||
+    const available = known===0 || /^(subscribe\b|подписаться|подпишитесь|підписатися|abonnieren\b)/i.test(name);
+    const active = known===1 || btn.getAttribute("aria-pressed")==="true" ||
+      btn.closest('[subscribed]:not([subscribed="false"]),[is-subscribed]:not([is-subscribed="false"])') ||
       /unsubscrib|subscribed|отписаться|вы подписаны|подписка оформлена|уведомлен|current setting|notifications?\b/i.test(name);
-    const subscribed = !!active || (!inactive && !!(
+    const following = !!active || (!available && !!(
       btn.matches('[aria-haspopup=true],[aria-haspopup=menu],[class*="--tonal"],[class*="NextTonal"]') ||
-      area.querySelector('notification-preference-button-view-model,yt-subscription-notification-toggle-button-renderer,[class*="Dropdown"],[class*="dropdown"],[class*="railing-icon"],[class*="railingIcon"]') ||
+      btn.closest('notification-preference-button-view-model,yt-subscription-notification-toggle-button-renderer') ||
+      btn.querySelector('[class*="Dropdown"],[class*="dropdown"],[class*="railing-icon"],[class*="railingIcon"]') ||
       (!visible && btn.querySelector('svg,yt-icon'))));
-    const text = labels?.[subscribed ? 1 : 0] || (visible && visible.length < 30 ? visible : subscribed ? "Subscribed" : "Subscribe");
-    // Paint the slot; the transparent native button still owns the entire
-    // hit target, keyboard, live state, and the notification menu.
-    const split = buttons.some(n=>n!==btn && !n.contains(btn) && !btn.contains(n) && n.getClientRects().length);
-    const face = split ? btn : area;
-    if (!split && area.id === "subscribe-button") {
-      next.set(owner,subscribed ? "following" : "available");
-      if (owner.getAttribute("data-yt15-label") !== text) owner.setAttribute("data-yt15-label",text);
+    const text = labels?.[following ? 1 : 0] || (visible && visible.length < 30 ? visible : following ? "Subscribed" : "Subscribe");
+    if (!subCaption) {
+      subCaption = document.createElement("span");
+      subCaption.className = "tube2015-sub-caption";
+      subCaption.setAttribute("aria-hidden","true");
     }
-    next.set(face,subscribed ? "subscribed" : "subscribe");
-    if (face.getAttribute("data-yt15-label") !== text) face.setAttribute("data-yt15-label",text);
-    if (face !== btn) next.set(btn,"subscribe-target");
+    if (subCaption.textContent !== text) subCaption.textContent = text;
+    if (subCaption.parentNode !== btn) btn.append(subCaption);
+    next.set(btn,following ? "subscribed" : "subscribe");
   }
-
+  // Some desktop accounts get a side panel instead of #bottom-row. Use the
+  // video ID, never the title, to guard against stale data on SPA transitions.
+  let descriptionCard, descriptionState;
+  const videoKey = () => (new URLSearchParams(location.search).get("v") || location.pathname.split("/")[2] || "");
+  function detailsOf(response) {
+    const d = response?.videoDetails, m = response?.microformat?.playerMicroformatRenderer;
+    if (!d?.videoId || typeof d.shortDescription !== "string") return;
+    return {id:d.videoId, text:d.shortDescription.trim(), date:m?.publishDate || m?.uploadDate,
+      views:d.isLive ? null : d.viewCount, category:m?.category};
+  }
+  // Read the JSON already supplied by YouTube without executing page code.
+  function initialResponse(source) {
+    const found = /\bytInitialPlayerResponse\s*=\s*(?=\{)/.exec(source);
+    if (!found) return;
+    const start = found.index + found[0].length;
+    let depth=0, quoted=false;
+    for (let i=start;i<source.length && i-start<6000000;i++) {
+      const ch=source[i];
+      if (quoted && ch==="\\") { i++; continue; }
+      if (ch==='"') quoted=!quoted;
+      if (quoted) continue;
+      if (ch==="{") depth++;
+      if (ch==="}" && !--depth) {
+        try { return detailsOf(JSON.parse(source.slice(start,i+1))); }
+        catch { return; }
+      }
+    }
+  }
+  function playerDetails(id) {
+    let current;
+    try { current=detailsOf(document.querySelector("#movie_player")?.getPlayerResponse?.()); } catch {}
+    if (current?.id===id) return current;
+    if (!document.scripts) return;
+    for (const script of document.scripts) {
+      if (script.hasAttribute("src")) continue;
+      const source=script.textContent;
+      if (!source.includes("ytInitialPlayerResponse") || !source.includes(id)) continue;
+      const parsed=initialResponse(source);
+      if (parsed?.id===id) return parsed;
+    }
+  }
+  // Isolated content scripts cannot see the page-world player after a
+  // client-side navigation. Request only the current public watch page,
+  // once, without cookies, referrer, redirects, extra hosts or HTML insertion.
+  async function loadDescription(state) {
+    if (state!==descriptionState || state.request || state.details ||
+        !/^[\w-]{11}$/.test(state.id) || videoKey()!==state.id ||
+        location.pathname!=="/watch" || document.location?.origin!==location.origin) return;
+    state.request=new AbortController();
+    const expire=setTimeout(()=>state.request.abort(),6500);
+    try {
+      const res=await fetch(location.origin+"/watch?v="+state.id,{
+        credentials:"omit",mode:"same-origin",redirect:"error",referrerPolicy:"no-referrer",
+        signal:state.request.signal
+      });
+      if (!res.ok || !res.headers.get("content-type")?.includes("text/html") ||
+          Number(res.headers.get("content-length"))>8000000) return;
+      const html=await res.text();
+      if (html.length>8000000 || state!==descriptionState || state.details ||
+          videoKey()!==state.id || state.request.signal.aborted) return;
+      const data=initialResponse(html);
+      if (data?.id!==state.id) return;
+      state.details=data;
+      markWatchHeader();
+    } catch { /* The native description tab remains available offline. */ }
+    finally { clearTimeout(expire); }
+  }
+  function descriptionTab() {
+    const watch = watchHeader?.closest("ytd-watch-flexy,ytd-watch-fixie");
+    const railSelector=".ytSideRailViewModelHost,yt-side-rail-view-model,#fixed-side-menu";
+    const rail=watch?.querySelector(railSelector) || document.querySelector(railSelector);
+    const tabs = Array.from(rail ? rail.querySelectorAll('[role="tab"],button') :
+      document.querySelectorAll('[role="tab"][aria-label],[role="tab"][aria-keyshortcuts]'));
+    return tabs.find(el=>/^(?:description|описание|опис|descripci[oó]n|beschreibung|descrição|विवरण)(?:\s|$)/iu
+      .test((el.getAttribute("aria-label") || el.textContent).trim()) ||
+      /shift\s*\+\s*2\b/i.test(el.getAttribute("aria-keyshortcuts") || ""));
+  }
+  function linkify(node, text, id) {
+    node.replaceChildren();
+    let cursor=0;
+    for (const found of text.matchAll(/https?:\/\/[^\s<>"\u0000-\u001f]+|\b(?:\d{1,2}:)?\d{1,3}:[0-5]\d\b/giu)) {
+      const value=found[0].replace(/[.,;!?)\]}]+$/u,"");
+      const a=document.createElement("a");
+      if (/^https?:/i.test(value)) {
+        let url;
+        try { url=new URL(value); } catch { continue; }
+        if (url.username || url.password || !/^https?:$/.test(url.protocol)) continue;
+        a.href=url.href;
+        a.target="_blank";
+        a.rel="noopener noreferrer nofollow ugc";
+      } else {
+        const seconds=value.split(":").reduce((n,c)=>n*60+Number(c),0);
+        a.href="/watch?v="+id+"&t="+seconds+"s";
+        a.addEventListener("click",e=>{
+          const player=document.querySelector("#movie_player");
+          const video=player?.querySelector("video");
+          if (e.ctrlKey||e.metaKey||e.altKey||e.shiftKey||videoKey()!==id||!video||
+              player.classList.contains("ad-showing")||!Number.isFinite(video.duration)||seconds>video.duration) return;
+          e.preventDefault();
+          video.currentTime=seconds;
+        });
+      }
+      node.append(text.slice(cursor,found.index));
+      a.textContent=value;
+      node.append(a);
+      cursor=found.index+value.length;
+    }
+    node.append(text.slice(cursor));
+  }
+  function renderDescription(state, row, tab, ru) {
+    const details=state.details;
+    const text=details?.text || "";
+    if (!text && !tab) { descriptionCard?.remove(); return; }
+    const labels=ru ? ["Показать ещё","Свернуть","Описание","Категория"] :
+      ["Show more","Show less","Description","Category"];
+    if (!descriptionCard || descriptionCard.state!==state || descriptionCard.details!==details ||
+        descriptionCard.ru!==ru || descriptionCard.hasTab!==!!tab) {
+      descriptionCard?.remove();
+      const card=descriptionCard=document.createElement("section");
+      Object.assign(card,{state,details,ru,hasTab:!!tab,className:"tube2015-description"});
+      card.setAttribute("aria-label",labels[2]);
+      const copy=document.createElement("div");
+      copy.className="tube2015-copy";
+      copy.id="tube2015-description-text";
+      copy.dir="auto";
+      const panel=document.createElement("button");
+      panel.type="button";
+      panel.className="tube2015-panel";
+      panel.textContent=labels[2];
+      panel.addEventListener("click",()=>{
+        const target=descriptionTab();
+        if (target && target.getAttribute("aria-selected")!=="true") target.click();
+      });
+      if (tab) card.append(panel);
+      if (text) {
+        card.append(copy);
+        const preview=text.split(/\r?\n/).slice(0,3).join("\n").trimEnd();
+        const button=document.createElement("button");
+        button.type="button";
+        button.className="tube2015-expand";
+        button.setAttribute("aria-controls",copy.id);
+        const redraw=()=>{
+          const short=preview.length>185 ? preview.slice(0,180).replace(/(?:^|\s)\S*$/u,"")+"…" : preview;
+          linkify(copy,state.open ? text : short,state.id);
+          if (state.open && details.category) {
+            const category=document.createElement("div");
+            category.className="tube2015-category";
+            category.textContent=labels[3]+"  "+details.category;
+            copy.append(category);
+          }
+          button.textContent=labels[Number(state.open)];
+          button.setAttribute("aria-expanded",String(state.open));
+        };
+        redraw();
+        if (details.category || preview!==text || text.length>185) {
+          button.addEventListener("click",()=>{
+            state.open=!state.open;
+            redraw();
+            if (!state.open && button.getBoundingClientRect().top<52) card.scrollIntoView({block:"center"});
+          });
+          card.append(button);
+        }
+      }
+    }
+    if (descriptionCard.parentNode!==row) row.append(descriptionCard);
+  }
+  function syncDescription() {
+    const id=videoKey(), row=watchHeader?.querySelector("#top-row");
+    const native=watchHeader?.querySelector("#bottom-row #description, #description-inline-expander");
+    const inline=native?.offsetHeight && native.textContent.trim();
+    if (!row || id!==descriptionState?.id || descriptionState?.header!==watchHeader || inline) {
+      clearTimeout(descriptionState?.timer);
+      descriptionState?.request?.abort();
+      descriptionCard?.remove();
+      descriptionCard=null;
+      descriptionState=null;
+      if (!row || !/^[\w-]{11}$/.test(id) || inline) return;
+    }
+    const state=descriptionState ||= {header:watchHeader,id,attempts:0,open:false};
+    const tab=descriptionTab();
+    if (!state.details && (!state.checked || state.checked!==document.scripts?.length || !state.timer)) {
+      state.checked=document.scripts?.length;
+      state.details=playerDetails(id);
+    }
+    if (!state.details && state.attempts>=2) loadDescription(state);
+    if ((!state.details || !tab) && !state.timer && state.attempts<5) {
+      state.timer=setTimeout(()=>{
+        state.timer=null;
+        if (state===descriptionState) markWatchHeader();
+      },150*2**state.attempts++);
+    }
+    renderDescription(state,row,tab,document.documentElement.lang.toLowerCase().startsWith("ru"));
+    return state.details;
+  }
+  // Keep the live view counter clickable. YouTube can put the view count
+  // and relative publication time in a single text node or in separate rows.
+  let dateLine;
+  function updatePublication(stats,details) {
+    const row = watchHeader?.querySelector("#top-row");
+    // The watch experiment appends tooltip text, bidi control characters and
+    // sometimes a second (hidden) timestamp. Parse the two visible fields
+    // independently, so a badge or a line break cannot swallow either one.
+    const clean = text => (text || "").replace(/[\u200b-\u200f\u202a-\u202e\u2060-\u2069\ufeff]/g,"")
+      .replace(/\s+/gu," ").trim();
+    const text = clean(stats?.innerText) || clean(stats?.textContent);
+    const parts = /(\d[\d\s.,]*(?:(?:[KMB]|тыс\.?|млн\.?|млрд\.?)\s*)?(?:views?|просмотр(?:а|ов)?))/iu.exec(text);
+    const rest = parts && text.slice(parts.index + parts[0].length);
+    const relative = rest?.match(/\d+\s*[\p{L}.]{1,14}\s*(?:ago|назад)/iu)?.[0];
+    const lang = document.documentElement.lang.toLowerCase().split("-")[0];
+    if (!parts || !row || !["ru","en"].includes(lang) ||
+        /(?:watching now|сейчас смотрят|в эфире)/iu.test(text)) {
+      stats?.removeAttribute("data-yt15-count");
+      dateLine?.remove();
+      return;
+    }
+    // Structured data may still belong to the previous video during SPA
+    // navigation. Only use exact numbers or a date bound to this video ID.
+    const video = new URLSearchParams(location.search).get("v") || location.pathname.split("/")[2];
+    const meta = key => document.querySelector('meta[itemprop="'+key+'"]')?.content;
+    const sameVideo = video && meta("videoId") === video;
+    const exact = details?.views || (sameVideo && meta("interactionCount"));
+    const date = details?.date || (sameVideo && (meta("datePublished") || meta("uploadDate")));
+    const iso = date && /^\d{4}-\d{2}-\d{2}/.exec(date)?.[0];
+    const published = iso && new Date(iso+"T00:00:00Z");
+    const ru = lang==="ru";
+    let count = parts[1].trim(), when = relative;
+    if (/^\d{1,15}$/.test(exact) && +exact > 0) {
+      const word = ru ? ({one:"просмотр",few:"просмотра",many:"просмотров"})[new Intl.PluralRules("ru").select(+exact)] :
+        +exact===1 ? "view" : "views";
+      count = new Intl.NumberFormat(ru?"ru-RU":"en-US").format(+exact)+" "+word;
+    }
+    if (published && Number.isFinite(published.getTime()))
+      when = published.toLocaleDateString(ru?"ru-RU":"en-US",{year:"numeric",month:"short",day:"numeric",timeZone:"UTC"});
+    const info = watchHeader.querySelector("#description #info:not([hidden]), #description #info-strings:not([hidden])");
+    const nativeDate = info?.textContent.trim() && info.getClientRects().length && info.offsetHeight > 0;
+    if (!when && !nativeDate && rest.replace(/[\s•·,|–-]/gu,"")) {
+      stats.removeAttribute("data-yt15-count");
+      dateLine?.remove();
+      return;
+    }
+    if (!when || nativeDate) {
+      dateLine?.remove();
+    } else {
+      if (!dateLine) {
+        dateLine = document.createElement("div");
+        dateLine.className = "tube2015-date";
+        dateLine.setAttribute("aria-hidden","true");
+      }
+      const caption = (ru ? "Опубликовано " : when===relative ? "Published " : "Published on ")+when;
+      if (dateLine.textContent!==caption) dateLine.textContent=caption;
+      if (dateLine.parentNode!==row) row.insertBefore(dateLine,descriptionCard?.parentNode===row ? descriptionCard : null);
+    }
+    if (stats.getAttribute("data-yt15-count")!==count) stats.setAttribute("data-yt15-count",count);
+  }
   let alignFrame;
   function alignWatchAvatar() {
     alignFrame = null;
@@ -491,13 +746,14 @@
     // Some avatar frames are translated upwards by the site's live badge.
     // Compare actual positions; don't move a correctly aligned avatar.
     const target = owner.getBoundingClientRect(), actual = image.getBoundingClientRect();
-    if (Math.abs(target.height - 48) > 2 || Math.abs(actual.height-48)>2) return;
+    if (target.height < 46 || Math.abs(actual.height-48)>2) return;
     const prior = parseFloat(anchor.style.getPropertyValue("--tube2015-avatar-offset")) || 0;
-    const offset = Math.round(target.top - actual.top + prior);
-    if (Math.abs(offset) <= 18 && offset !== prior) anchor.style.setProperty("--tube2015-avatar-offset",offset+"px");
+    const offset = Math.round((owner.querySelector("#channel-name")?.getBoundingClientRect().top ?? target.top) - actual.top + prior - 1);
+    if (Math.abs(offset) <= 22 && offset !== prior) anchor.style.setProperty("--tube2015-avatar-offset",offset+"px");
   }
   function markWatchHeader() {
     const next = new Map();
+    let stats;
     const h1 = watchHeader?.querySelector("h1");
     if (h1) {
       const title = h1.closest("#title") || h1;
@@ -505,7 +761,7 @@
         "yt-content-metadata-view-model,[class*='MetadataRow'],[class*='metadata-row']";
       const hasCount = el => el.matches(infoSelector) || el.querySelector(infoSelector) ||
         /[0-9].{0,20}(?:views?\b|просмотр|बार देखा|Aufrufe|vues|visualizaciones|visualizações|перегляд|再生|조회)/iu.test(el.textContent);
-      let item = h1, root = title, stats;
+      let item = h1, root = title;
       // Stop at the heading row. Never treat the description, action menu
       // or a badge attached to the channel as a view count.
       for (let i = 0; i < 7 && item.parentElement; i++) {
@@ -531,13 +787,14 @@
         }
       }
     }
+    updatePublication(stats,syncDescription());
     markSubscribe(next);
     if (watchHeader && !alignFrame && typeof requestAnimationFrame==="function")
       alignFrame=requestAnimationFrame(alignWatchAvatar);
     for (const [node] of headerMarkers) {
       if (!next.has(node)) {
         node.removeAttribute("data-yt15-watch");
-        node.removeAttribute("data-yt15-label");
+        node.removeAttribute("data-yt15-count");
       }
     }
     headerMarkers.clear();
@@ -557,15 +814,22 @@
       watchHeader = header || null;
       if (header) {
         watchObserver ||= new MutationObserver(records => {
-          if (records.some(({target}) => !(target.parentElement || target).closest?.("#bottom-row,#description,#actions")))
-            markWatchHeader();
+          if (records.some(({target,attributeName}) => {
+            const node = target.nodeType === 1 ? target : target.parentElement;
+            if (attributeName === "class") return node?.closest("#subscribe-button,subscribe-button-view-model");
+            if (node?.closest("#actions")) return false;
+            if (node?.closest("#description,#bottom-row"))
+              return node.matches("#bottom-row,#description") || node.closest("#info,#info-strings");
+            return true;
+          })) markWatchHeader();
           tube2015Ratings(watchHeader,!!userCSS);
         });
         watchObserver.observe(header,{childList:true,subtree:true,characterData:true,
-          attributeFilter:["hidden","subscribed","is-subscribed","aria-pressed","aria-checked","aria-label","aria-haspopup"]});
+          attributeFilter:["hidden","class","subscribed","is-subscribed","aria-pressed","aria-checked","aria-label","aria-haspopup"]});
       }
     }
-    if (header || headerMarkers.size) markWatchHeader();
+    if (descriptionState && !descriptionState.details) descriptionState.checked=null;
+    if (header || headerMarkers.size || descriptionState) markWatchHeader();
     tube2015Ratings(header,!!userCSS);
     if (active && !header && attempt < 10 && document.body) {
       watchTimer = setTimeout(() => syncWatchMetadata(attempt + 1), Math.min(80 * 2 ** attempt,1000));
@@ -588,8 +852,8 @@
     if (!power) return;
     const note = canSave ? "" : " · Не удалось сохранить настройку";
     power.setAttribute("aria-pressed", String(enabled));
-    power.title = (enabled ? "Выключить тему 2015" : "Включить тему 2015") + " · Tube2015 1.6.0" + note;
-    palette.title = (dark ? "Включить светлую тему 2015" : "Включить тёмную тему 2015") + " · Tube2015 1.6.0" + note;
+    power.title = (enabled ? "Выключить тему 2015" : "Включить тему 2015") + " · Tube2015 1.6.1" + note;
+    palette.title = (dark ? "Включить светлую тему 2015" : "Включить тёмную тему 2015") + " · Tube2015 1.6.1" + note;
     palette.setAttribute("aria-label", palette.title);
     palette.setAttribute("data-dark", String(dark));
     host.setAttribute("data-dark", String(dark && enabled));

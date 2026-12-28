@@ -380,120 +380,93 @@ html[data-yt15="on"] :is(ytd-watch-flexy,ytd-watch-fixie):not([fullscreen]) #cin
   visibility: hidden !important;
 }
 
-/* 2015 watch subscription control. The site retains ownership of the button,
-   focus, clicks, accessible name, changing count and notifications popup. */
-html[data-yt15="on"] :is(ytd-watch-flexy,ytd-watch-fixie):not([fullscreen]) ytd-watch-metadata #owner {
-  & #subscribe-button:not([hidden]), & #subscribe-button :is(subscribe-button-view-model,
-       ytd-subscribe-button-renderer, yt-button-shape, button-view-model):not([hidden]) {
-    width: auto !important;
+/* A notification menu can be rendered as one button with two icons or
+   as two sibling controls. Style only the button which owns our caption. */
+html[data-yt15="on"] :is(ytd-watch-flexy,ytd-watch-fixie):not([fullscreen]) ytd-watch-metadata #top-row #owner {
+  & #avatar { translate: 0 var(--tube2015-avatar-offset,0px) !important; }
+  & #subscribe-button:not([hidden]),
+  & #subscribe-button :is(subscribe-button-view-model, ytd-subscribe-button-renderer, yt-button-shape,
+     notification-preference-button-view-model, button-view-model, yt-button-view-model):not([hidden]) {
+    width: max-content !important;
+    max-width: none !important;
+    min-width: 0 !important;
     height: auto !important;
     min-height: 0 !important;
+    margin-block: 0 !important;
     padding: 0 !important;
     overflow: visible !important;
     line-height: normal !important;
   }
-  & #subscribe-button:not([hidden]):has(button):not(:has(button[data-yt15-label])),
-  & #subscribe-button[data-yt15-label], & #subscribe-button button[data-yt15-label],
-  & :is(subscribe-button-view-model,ytd-subscribe-button-renderer)[data-yt15-label],
-  & :is(subscribe-button-view-model,ytd-subscribe-button-renderer) button[data-yt15-watch][data-yt15-label] {
-    --yt15-sub-ink: white;
-    --yt15-sub-edge: #b31217;
-    --yt15-sub-face: linear-gradient(#e62117,#cc181e);
-    --yt15-sub-icon: polygon(0 12%, 100% 12%, 100% 88%, 0 88%, 0 12%, 37% 12%, 37% 74%, 74% 50%, 37% 26%, 37% 12%);
-    &:not([data-yt15-label]) {
-      --yt15-sub-caption: "Subscribe";
-      &:lang(ru) { --yt15-sub-caption: "Подписаться"; }
-      &:lang(hi) { --yt15-sub-caption: "सदस्यता लें"; }
+  & :is(button,[role="button"]):is([data-yt15-watch="subscribe"],[data-yt15-watch="subscribed"]):not([hidden]):has(> .tube2015-sub-caption) {
+    --caption-fg: #fff;
+    --caption-bg: linear-gradient(#e62117,#cc181e);
+    --caption-edge: #b31217;
+    --caption-icon: polygon(0 12%,100% 12%,100% 88%,0 88%,0 12%,37% 12%,37% 74%,74% 50%,37% 26%,37% 12%);
+    &[data-yt15-watch="subscribed"] {
+      --caption-fg: var(--yt15-muted);
+      --caption-bg: linear-gradient(var(--yt15-panel),var(--yt15-bg));
+      --caption-edge: var(--yt15-border);
+      --caption-icon: polygon(5% 51%,16% 39%,39% 60%,84% 13%,96% 25%,39% 85%);
     }
-    &[data-yt15-watch="subscribed"],
-    &:not([data-yt15-label]):has(button:is([aria-haspopup],[class*="--tonal"],[class*="NextTonal"],
-        [aria-label*="notification" i],[aria-label*="уведомлен"],[aria-label*="ubscribed"]),[subscribed],
-        notification-preference-button-view-model,yt-subscription-notification-toggle-button-renderer) {
-      &:not([data-yt15-label]) {
-        --yt15-sub-caption: "Subscribed";
-        &:lang(ru) { --yt15-sub-caption: "Вы подписаны"; }
-        &:lang(hi) { --yt15-sub-caption: "सदस्यता ली"; }
-      }
-      --yt15-sub-ink: var(--yt15-muted);
-      --yt15-sub-edge: var(--yt15-border);
-      --yt15-sub-face: linear-gradient(var(--yt15-panel),var(--yt15-bg));
-      --yt15-sub-icon: polygon(3% 50%,15% 38%,39% 60%,84% 13%,97% 25%,39% 85%);
-    }
-    display: inline-flex !important;
-    flex: none !important;
+    appearance: none !important;
     position: relative !important;
+    box-sizing: border-box !important;
+    display: inline-flex !important;
     align-items: center !important;
     justify-content: center !important;
+    flex: none !important;
     gap: 0 !important;
     width: max-content !important;
+    min-width: max-content !important;
     max-width: none !important;
-    min-width: 0 !important;
     height: 24px !important;
     min-height: 24px !important;
-    box-sizing: border-box !important;
+    padding: 0 8px !important;
     margin: 0 !important;
     border-radius: 2px 0 0 2px !important;
-    border: 1px solid var(--yt15-sub-edge) !important;
-    background: var(--yt15-sub-face) !important;
+    border: 1px solid var(--caption-edge) !important;
+    background: var(--caption-bg) !important;
+    color: var(--caption-fg) !important;
     box-shadow: none !important;
-    padding: 0 8px !important;
-    overflow: visible !important;
+    vertical-align: middle !important;
     white-space: nowrap !important;
     font-size: 0 !important;
     letter-spacing: 0 !important;
-    text-indent: 0 !important;
     line-height: 0 !important;
-    color: var(--yt15-sub-ink) !important;
-    &:hover { filter: brightness(.94); }
-    &:is(:focus-visible,:has(:focus-visible)) { outline: 2px solid var(--yt15-blue) !important; outline-offset: 2px; }
-    & > :not([hidden], [role="menu"], ytd-menu-popup-renderer) {
+    overflow: visible !important;
+    &:enabled:hover { filter: brightness(.94); }
+    &:focus-visible { outline: 2px solid var(--yt15-blue) !important; outline-offset: 2px !important; }
+    &::before, &::after { content: none !important; }
+    & > :not(.tube2015-sub-caption,[role="menu"],ytd-menu-popup-renderer) {
       position: absolute !important;
+      opacity: 0 !important;
+      pointer-events: none !important;
       inset: 0 !important;
       margin: 0 !important;
-      width: 100% !important;
-      height: 100% !important;
-      opacity: 0 !important;
+      overflow: hidden !important;
+      max-height: 100% !important;
     }
-    & button[data-yt15-watch="subscribe-target"]:not([hidden]) {
-      position: absolute !important;
-      inset: -1px !important;
-      margin: 0 !important;
-      padding: 0 !important;
-      width: calc(100% + 2px) !important;
-      height: 24px !important;
-      border: none !important;
-      pointer-events: auto !important;
-      cursor: pointer !important;
-    }
-    &::before, &::after {
-      display: block !important;
+    & > .tube2015-sub-caption {
+      display: inline-flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      gap: 5px !important;
       flex: none !important;
-      position: static !important;
-      margin: 0 !important;
-      padding: 0 !important;
-      border: none !important;
-      width: auto !important;
-      height: auto !important;
-      background: transparent !important;
-      color: var(--yt15-sub-ink) !important;
-      opacity: 1 !important;
-      transform: none !important;
-      pointer-events: none !important;
-      border-radius: 0 !important;
-    }
-    &::before {
-      content: "" !important;
-      width: 15px !important;
-      height: 14px !important;
-      margin-inline-end: 5px !important;
-      clip-path: var(--yt15-sub-icon) !important;
-      background: currentColor !important;
-    }
-    &::after {
-      content: var(--yt15-sub-caption, attr(data-yt15-label)) !important;
+      color: var(--caption-fg) !important;
+      -webkit-text-fill-color: currentColor !important;
       font: 500 12px/22px var(--yt15-font) !important;
-      text-transform: none !important;
       letter-spacing: normal !important;
+      text-transform: none !important;
+      white-space: nowrap !important;
+      pointer-events: none !important;
+      &::before {
+        content: "" !important;
+        display: block !important;
+        width: 15px !important;
+        height: 14px !important;
+        clip-path: var(--caption-icon) !important;
+        background-color: currentColor !important;
+      }
     }
   }
 }
@@ -517,32 +490,12 @@ html[data-yt15="on"] :is(ytd-watch-flexy,ytd-watch-fixie):not([fullscreen]) ytd-
   }
 }
 
-/* The newer player experiment reserves an extra column even when collapsed.
-   Collapse the floating rail to its edge, keep its controls available on
-   hover and keyboard focus. No panel, chat or transcript is removed. */
+/* Keep YouTube’s side tabs available for chapters and transcripts. */
 html[data-yt15="on"] :is(ytd-watch-flexy,ytd-watch-fixie):not([fullscreen]) {
   & :is(#player-container-outer,#player-container-inner,#player-container,#player,#movie_player,
       ytd-player,.html5-video-container,.ytp-cued-thumbnail-overlay,.ytp-cued-thumbnail-overlay-image) {
     border-radius: 0 !important;
   }
-  @media (min-width: 1000px) and (hover: hover) {
-    &:has(.ytSideRailViewModelHost,yt-side-rail-view-model) {
-      --ytd-watch-flexy-fixed-side-menu-width: 0px !important;
-      & #columns::after { width: 0 !important; flex: none !important; }
-      & :is(.ytSideRailViewModelHost,yt-side-rail-view-model):not(:is(.ytSideRailViewModelHost,yt-side-rail-view-model) *) {
-        position: fixed !important;
-        inset-inline: auto 0 !important;
-        opacity: 0 !important;
-        clip-path: inset(0 0 0 calc(100% - 12px)) !important;
-        &:hover, &:focus-within, &:has([aria-expanded="true"]) {
-          clip-path: none !important;
-          opacity: 1 !important;
-          background: var(--yt15-panel) !important;
-        }
-      }
-    }
-  }
-
 }
 
 /* Modern avatar decorators position the picture inside a second, smaller
@@ -573,95 +526,100 @@ html[data-yt15="on"] :is(ytd-watch-flexy,ytd-watch-fixie):not([fullscreen]) ytd-
   }
 }
 
-/* The standard slot may hold a stack of custom elements, including a
-   transparent animated bell that used to escape above the notification menu. */
-html[data-yt15="on"] ytd-watch-metadata #top-row #owner #subscribe-button:not([hidden]):is([data-yt15-label],:has(button):not(:has(button[data-yt15-label]))) {
+/* Separate the full counter above the vote bar from the publication date.
+   The site still owns the entire hit area, including the expandable info. */
+html[data-yt15="on"] ytd-watch-metadata #top-row > .tube2015-date {
   box-sizing: border-box !important;
-  position: relative !important;
-  display: inline-flex !important;
-  width: max-content !important;
-  height: 24px !important;
-  padding: 0 8px !important;
-  margin-block: 0 !important;
-  align-self: center !important;
-  cursor: pointer !important;
-  & :is(yt-icon,svg,yt-animated-icon,yt-animated-icon-view-model,yt-lottie-player):not([role=menu] *) {
-    display: none !important;
-  }
-  & :not(button,[hidden]):has(button:not([hidden])) {
-    position: static !important;
-    display: contents !important;
-  }
-  & button:not([hidden]) {
-    opacity: 0 !important;
-    width: calc(100% + 2px) !important;
-    position: absolute !important;
-    inset: -1px !important;
-    pointer-events: auto !important;
-    z-index: 2 !important;
-  }
+  width: 100% !important;
+  margin: 0 !important;
+  padding: 9px 0 6px !important;
+  border-top: 1px solid var(--yt15-line) !important;
+  color: var(--yt15-text) !important;
+  font: 500 13px/18px var(--yt15-font) !important;
 }
-
-html[data-yt15="on"] ytd-watch-metadata #above-the-fold #title [data-yt15-watch="views"] [data-yt15-watch="age"] {
-  font: 400 12px/18px var(--yt15-font) !important;
-}
-
-/* A watch page can hydrate the subscription bell and its popup separately.
-   Keep the label on the owner grid, independent of those inner renderers.
-   The original notification button below the label still handles the click. */
 @media (min-width:760px) {
-  html[data-yt15="on"] ytd-watch-metadata
-      #owner:not([hidden]):has(> #subscribe-button:not([hidden]):not(:empty)):has(#channel-name):not(:has(> #subscribe-button button[data-yt15-label])) {
-    --yt15-grid-label: "Subscribe";
-    --yt15-grid-bg: linear-gradient(#e62117,#cc181e);
-    --yt15-grid-border: #b31217;
-    --yt15-grid-fg: #fff;
-    --yt15-grid-icon: "▶";
-    &:lang(ru) { --yt15-grid-label: "Подписаться"; }
-    &:lang(hi) { --yt15-grid-label: "सदस्यता लें"; }
-    &[data-yt15-watch="following"],
-    &:not([data-yt15-watch="available"]):has(#subscribe-button :is([subscribed], [class*="--tonal"],
-        [class*="NextTonal"],[aria-haspopup="true"],[aria-haspopup="menu"],[aria-label*="notification" i],
-        [aria-label*="уведомлен"],[aria-label*="ubscribed"],notification-preference-button-view-model,
-        yt-subscription-notification-toggle-button-renderer,[class*="railingIcon"],[class*="railing-icon"])) {
-      --yt15-grid-label: "Subscribed";
-      --yt15-grid-icon: "✓";
-      --yt15-grid-bg: linear-gradient(var(--yt15-panel),var(--yt15-bg));
-      --yt15-grid-border: var(--yt15-border);
-      --yt15-grid-fg: var(--yt15-muted);
-      &:lang(ru) { --yt15-grid-label: "Вы подписаны"; }
-      &:lang(hi) { --yt15-grid-label: "सदस्यता ली"; }
-    }
-    & #avatar { translate: 0 var(--tube2015-avatar-offset,0px) !important; }
-    & > #subscribe-button:not([hidden]) {
-      justify-self: stretch !important;
-      width: auto !important;
-      margin-inline: 10px 0 !important;
-      box-sizing: border-box !important;
-    }
-    &::after {
-      content: var(--yt15-grid-icon) "  " var(--yt15-grid-label) !important;
-      grid-area: 2 / 2 / 3 / 3 !important;
-      z-index: 4 !important;
-      box-sizing: border-box !important;
+  html[data-yt15="on"][data-yt15-mode] ytd-watch-metadata #above-the-fold #title [data-yt15-watch="views"][data-yt15-count],
+  html[data-yt15="on"][data-yt15-mode] ytd-watch-metadata [data-yt15-watch="views"][data-yt15-count] {
+    min-width: min(165px,40%) !important;
+    &::before {
+      content: attr(data-yt15-count) !important;
+      position: absolute !important;
+      inset: 0 0 2px !important;
+      background: var(--yt15-panel) !important;
       display: flex !important;
-      place-self: center stretch !important;
-      justify-content: center !important;
-      align-items: center !important;
-      align-self: center !important;
-      height: 24px !important;
-      width: auto !important;
-      margin-inline: 10px 0 !important;
-      padding: 0 8px !important;
-      font: 500 12px/22px var(--yt15-font) !important;
-      white-space: pre !important;
-      border: 1px solid var(--yt15-grid-border) !important;
-      border-radius: 2px 0 0 2px !important;
-      color: var(--yt15-grid-fg) !important;
-      background: var(--yt15-grid-bg) !important;
+      justify-content: flex-end !important;
+      align-items: flex-end !important;
+      font: 400 19px/25px var(--yt15-font) !important;
+      color: var(--yt15-muted) !important;
+      -webkit-text-fill-color: currentColor !important;
+      white-space: nowrap !important;
       pointer-events: none !important;
+      z-index: 1 !important;
+      padding-bottom: 3px !important;
     }
-    &[data-yt15-label]::after { content: var(--yt15-grid-icon) "  " attr(data-yt15-label) !important; }
-    &:has(#subscribe-button:hover)::after { filter: brightness(.94); }
+  }
+}
+@media (max-width:759px) {
+  html[data-yt15="on"] ytd-watch-metadata #top-row > .tube2015-date { display: none !important; }
+}
+/* December 2015: a separate block between the action strip and comments. */
+html[data-yt15="on"] ytd-watch-metadata #top-row {
+  & > .tube2015-date:has(+ .tube2015-description),
+  & > .tube2015-description:not(.tube2015-date + *) {
+    border-top: 10px solid var(--yt15-bg) !important;
+    margin: 4px -15px 0 !important;
+    padding: 11px 15px 2px !important;
+    width: auto !important;
+    box-shadow: inset 0 1px var(--yt15-line), 0 -1px var(--yt15-line) !important;
+    background: var(--yt15-panel) !important;
+    background-clip: padding-box !important;
+    font-weight: 700 !important;
+  }
+  & > .tube2015-description {
+    display: block !important;
+    min-width: 0 !important;
+    width: 100%;
+    box-sizing: border-box;
+    color: var(--yt15-text) !important;
+    font: 400 13px/17px var(--yt15-font) !important;
+    padding-bottom: 5px;
+    white-space: normal !important;
+    & .tube2015-copy {
+      font: 400 13px/17px var(--yt15-font) !important;
+      white-space: pre-wrap !important;
+      overflow-wrap: anywhere !important;
+      text-align: start;
+    }
+    & a { color: var(--yt15-blue) !important; text-decoration: none; }
+    & a:hover { text-decoration: underline; }
+    & .tube2015-category { font-weight: 500; padding: 8px 0 3px; }
+    & button {
+      cursor: pointer !important;
+      background: none !important;
+      border: none !important;
+      color: var(--yt15-muted) !important;
+      font: 500 11px/22px var(--yt15-font) !important;
+      border-radius: 0 !important;
+      min-height: 22px !important;
+      padding: 0 !important;
+    }
+    & button:hover { color: var(--yt15-text) !important; }
+    & button:focus-visible { outline: 2px solid var(--yt15-blue) !important; }
+    & button.tube2015-panel {
+      float: right;
+      margin-inline-start: 10px !important;
+      color: var(--yt15-blue) !important;
+      font-size: 12px !important;
+    }
+    & button.tube2015-panel:hover { text-decoration: underline; }
+    & button.tube2015-expand {
+      clear: both;
+      display: block !important;
+      width: 100% !important;
+      margin: 9px 0 0 !important;
+      text-align: center !important;
+      text-transform: uppercase !important;
+      border-top: 1px solid var(--yt15-line) !important;
+    }
   }
 }
