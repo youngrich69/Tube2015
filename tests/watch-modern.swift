@@ -28,7 +28,7 @@ func verify(_ label:String) {
     box('#channel-name a').top>=box('#avatar').top-1 &&
     box('#channel-name a').bottom<=box('#subscribe-button button').top+1
     """)
-  check("views and upload age beside channel, clear of title and actions", "statsAligned()")
+  check("native click targets clear of title and actions", "statsAligned()")
   check("native view count remains clickable", "clickCounter()")
   check("description info untouched", "q('#description #info')===description && description.textContent===descriptionText")
 }
@@ -118,12 +118,37 @@ next {
   next {
     verify("1440px, first load")
     check("large count and secondary upload age", "getComputedStyle(q('#view-count')).fontSize==='19px' && getComputedStyle(q('#age')).fontSize==='12px'")
+    check("display count only above votes, preserve the native description", "q('.stats-wrap').getAttribute('data-yt15-count')==='163K views' && !q('.tube2015-date')")
+    js(#"""
+      const counter=q('.stats-wrap'), bottom=q('#bottom-row'), age=q('#age');
+      const refresh=()=>document.dispatchEvent(new Event('yt-page-data-updated'));
+      bottom.hidden=true;
+      document.documentElement.lang='en-US';
+      age.innerHTML='3y ago<span hidden>Other video information</span>';
+      countNode.textContent='\u200e822K\u00a0views';
+      refresh();
+    """#)
+    check("separate published line even with an invisible tooltip", "counter.dataset.yt15Count==='822K views' && q('.tube2015-date')?.textContent==='Published 3y ago' && box('.tube2015-date').top>=box('#actions').bottom-1")
+    js("""
+      document.head.insertAdjacentHTML('beforeend','<meta itemprop="videoId" content="kxOuG8jMIgI"><meta itemprop="interactionCount" content="822466"><meta itemprop="datePublished" content="2023-12-28">');
+      refresh();
+    """)
+    check("same-video exact date and count", "counter.dataset.yt15Count==='822,466 views' && q('.tube2015-date').textContent==='Published on Dec 28, 2023'")
+    js("q('meta[itemprop=videoId]').content='xxxxxxxxxxx';refresh();")
+    check("old SPA counters are not reused", "counter.dataset.yt15Count==='822K views' && q('.tube2015-date').textContent==='Published 3y ago'")
+    js("""
+      document.documentElement.lang='ru';
+      age.textContent='6 лет назад';
+      countNode.textContent='163 тыс. просмотров';refresh();
+    """)
+    check("Russian upload age", "counter.dataset.yt15Count==='163 тыс. просмотров' && q('.tube2015-date').textContent==='Опубликовано 6 лет назад'")
+    js("bottom.hidden=false;age.textContent='6y ago';countNode.textContent='163K views';refresh()")
     js("""
       const subscription = q('#subscribe-button button'), count=q('#owner-sub-count');
       let subscribedClicks=0;
-      const gridLabel=()=>getComputedStyle(q('#owner'),'::after').content;
-      const caption=()=>getComputedStyle(q('#subscribe-button'),'::after').content;
-      const subFace=()=>getComputedStyle(q('#subscribe-button')).backgroundImage;
+      const face=()=>q('#subscribe-button .tube2015-sub-caption');
+      const caption=()=>face()?.textContent || '';
+      const subFace=()=>getComputedStyle(subscription).backgroundImage;
       const countAdjacent=()=>Math.abs(subscription.getBoundingClientRect().right-count.getBoundingClientRect().left)<1 &&
             Math.abs(subscription.getBoundingClientRect().top-count.getBoundingClientRect().top)<2;
       subscription.addEventListener('click',()=>subscribedClicks++);
@@ -160,8 +185,20 @@ next {
       titleNode.textContent="Дежавю? - НЕТ! Игровая сборка на мощном Core i3 6100 и GTX 960";
       document.dispatchEvent(new Event('yt-page-data-updated'));
       """)
-    check("English notification menu with no text or haspopup", "caption().includes('Subscribed') && countAdjacent() && getComputedStyle(subscription.querySelector('yt-icon')).display==='none'")
-    check("grid label sits over the real notification menu", "gridLabel().includes('Subscribed') && getComputedStyle(q('#owner'),'::after').pointerEvents==='none'")
+    check("English notification menu with no text or haspopup", "caption().includes('Subscribed') && countAdjacent() && getComputedStyle(subscription.querySelector('yt-icon').parentElement).opacity==='0'")
+    check("caption is visible and belongs to the real menu", "face().parentElement===subscription && getComputedStyle(face()).pointerEvents==='none' && face().offsetWidth>=70 && face().offsetHeight>=16")
+    js("""
+      const bell=document.createElement("button");
+      bell.setAttribute("aria-label","Notifications"); bell.textContent="⌄";
+      wrap.append(bell);
+      const redraw=()=>{subscription.replaceChildren(document.createElement('yt-icon'));document.dispatchEvent(new Event('yt-page-data-updated'))};
+      redraw();
+      const clickable=el=>{const r=el.getBoundingClientRect();return el.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2))};
+    """)
+    check("late bell and separate control do not erase the caption", "caption()==='Subscribed' && clickable(subscription) && clickable(bell) && !bell.querySelector('.tube2015-sub-caption')")
+    js("bell.remove();redraw();redraw()")
+    check("repeated hydration never duplicates the caption","document.querySelectorAll('.tube2015-sub-caption').length===1 && caption()==='Subscribed'")
+
     check("no orphaned 960 on the desktop and no overlapping avatar", "box('h1').height<=29 && box('#avatar').top-box('h1').bottom>=12")
     check("single rating after changing theme and voting", "requests===1 && q('#dislike .tube2015-votes').textContent==='685' && document.querySelectorAll('#tube2015-rating').length===1")
     if CommandLine.arguments.contains("--capture"), let bitmap=view.bitmapImageRepForCachingDisplay(in:view.bounds) {
@@ -178,9 +215,9 @@ next {
       count.textContent='8,9 тыс. подписчиков';
       document.dispatchEvent(new Event('yt-page-data-updated'));
       """)
-    check("unsubscribe restores the red caption", "gridLabel().includes('Подписаться') && subFace().includes('204, 24, 30')")
+    check("unsubscribe restores the red caption", "caption().includes('Подписаться') && subFace().includes('204, 24, 30')")
     js("wrap.remove();document.dispatchEvent(new Event('yt-page-data-updated'))")
-    check("no ghost label when there is no channel button","['none','normal'].includes(gridLabel())")
+    check("no ghost label when there is no channel button","!face()")
     js("q('#subscribe-button').append(wrap);document.dispatchEvent(new Event('yt-page-data-updated'))")
     js("watch.setAttribute('theater','');q('#full-bleed-container').append(player)")
     window.setContentSize(NSSize(width:2048,height:1055))
@@ -199,7 +236,7 @@ next {
         window.setContentSize(NSSize(width:1440,height:1000))
         js("toggle().click();pending({status:200,json:async()=>({id:'aaaaaaaaaaa',likes:42,dislikes:1})})")
         next {
-          check("late response after switch off ignored", "!q('#tube2015-rating') && !q('.tube2015-votes')")
+          check("late response after switch off ignored", "!q('#tube2015-rating') && !q('.tube2015-votes') && !face()")
           check("off restores native layout", "!document.documentElement.hasAttribute('data-yt15') && sameGeometry()")
           check("off retains the original event target", "clickCounter() && countClicks===4")
           print("Modern watch failures:", failures)
